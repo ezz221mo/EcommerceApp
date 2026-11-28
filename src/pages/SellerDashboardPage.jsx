@@ -29,6 +29,9 @@ import {
 } from '../services/deliveryService';
 import toast from 'react-hot-toast';
 import { compressAllImages } from '../utils/imageCompress';
+import { EGYPT_GOVERNORATES } from '../data/governorates';
+
+const deliveryZones = EGYPT_GOVERNORATES;
 // ─── Add Product Modal (with multi-image + dynamic categories) ───────────────
 function AddProductModal({ onClose }) {
   const addProduct = useProductStore(s => s.addProduct);

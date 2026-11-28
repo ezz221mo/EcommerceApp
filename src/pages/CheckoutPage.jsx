@@ -7,14 +7,7 @@ import { useAuth } from '../hooks/useAuth';
 import { auth } from '../firebase/firebase';
 import { validateCoupon, incrementCouponUsage } from '../services/couponService';
 import toast from 'react-hot-toast';
-
-const EGYPT_GOVERNORATES = [
-  'Alexandria', 'Aswan', 'Asyut', 'Beheira', 'Beni Suef', 'Cairo', 'Dakahlia',
-  'Damietta', 'Faiyum', 'Gharbia', 'Giza', 'Ismailia', 'Kafr El Sheikh',
-  'Luxor', 'Matruh', 'Minya', 'Monufia', 'New Valley', 'North Sinai',
-  'Port Said', 'Qalyubia', 'Qena', 'Red Sea', 'Sharqia', 'Sohag',
-  'South Sinai', 'Suez',
-];
+import { EGYPT_GOVERNORATES } from '../data/governorates';
 
 function computeEstimatedDelivery(cartItems, governorate) {
   if (!governorate) return null;

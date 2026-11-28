@@ -21,6 +21,7 @@ export default function ProductDetailPage() {
 
   // ── Pull from store (includes seller-added products) ──────────────────────
   const allProducts      = useProductStore(s => s.products);
+  const productsLoading  = useProductStore(s => s.loading);
   const product          = allProducts.find(p => String(p.id) === String(id));
 
   const [selectedImage, setSelectedImage] = useState(0);
@@ -32,6 +33,11 @@ export default function ProductDetailPage() {
   const { addItem, removeItem, isInCart } = useCartStore();
   const { toggleItem, isWishlisted }          = useWishlistStore();
   const { currentUser, userData, isStoreOwner } = useAuth();
+  const { addItem: addRecent } = useRecentlyViewed();
+
+  useEffect(() => {
+    if (product) addRecent(product);
+  }, [product?.id]);
 
   const isSeller   = isStoreOwner;
   const isAdmin    = userData?.role === 'admin';
@@ -40,6 +46,13 @@ export default function ProductDetailPage() {
 
   // ── Not found ─────────────────────────────────────────────────────────────
   if (!product) {
+    if (productsLoading) {
+      return (
+        <div className="min-h-screen pt-20 flex items-center justify-center">
+          <div className="w-8 h-8 border-2 border-orange-500 border-t-transparent rounded-full animate-spin" />
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen pt-20 flex items-center justify-center">
         <div className="text-center">
@@ -62,12 +75,6 @@ export default function ProductDetailPage() {
   const discount = product.originalPrice
     ? Math.round((1 - product.price / product.originalPrice) * 100)
     : null;
-
-  const { addItem: addRecent } = useRecentlyViewed();
-
-  useEffect(() => {
-    if (product) addRecent(product);
-  }, [product?.id]);
 
   const maxStock = product.stock ? parseInt(product.stock) : Infinity;
 
