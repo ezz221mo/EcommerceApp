@@ -129,7 +129,7 @@ function Dashboard() {
 
 export default function Admin() {
   const [user, setUser] = useState(undefined); const [sent, setSent] = useState(false);
-  useEffect(() => onAuthStateChanged(auth, (u) => setUser(u || null)), []);
+  useEffect(() => { const off = onAuthStateChanged(auth, (u) => setUser(u || null)); return () => off(); }, []);
   if (user === undefined) return <div className="empty">...</div>;
   if (!user) return <Login />;
   const ok = (user.email || '').toLowerCase() === ADMIN_EMAIL;

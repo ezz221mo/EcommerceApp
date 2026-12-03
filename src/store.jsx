@@ -27,8 +27,8 @@ export function StoreProvider({ children }) {
     setLoading(false);
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
-  useEffect(() => localStorage.setItem('kx_cart', JSON.stringify(cart)), [cart]);
-  useEffect(() => localStorage.setItem('kx_favs', JSON.stringify(favs)), [favs]);
+  useEffect(() => { localStorage.setItem('kx_cart', JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { localStorage.setItem('kx_favs', JSON.stringify(favs)); }, [favs]);
   const say = (m) => { setToast(m); setTimeout(() => setToast(''), 2200); };
 
   const toggleCart = (id) => setCart((c) => { const has = c.includes(id); say(has ? 'اتشالت من السلة' : 'اتضافت للسلة'); return has ? c.filter((x) => x !== id) : [...c, id]; });
