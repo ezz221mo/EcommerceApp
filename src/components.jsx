@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
 import { useStore } from './store.jsx';
-import { money, catLabel } from './config.js';
+import { money, catLabel, platformOf } from './config.js';
 
 export const discount = (p) => (p.oldPrice && p.price && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
-export const openAffiliate = (p) => window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer');
 
 export function ProductCard({ p }) {
-  const { favs, toggleFav, cart, toggleCart } = useStore();
+  const { favs, toggleFav, cart, toggleCart, buy } = useStore();
   const d = discount(p);
   return (
     <article className="card">
@@ -21,7 +20,7 @@ export function ProductCard({ p }) {
         <Link to={`/products/${p.id}`}><h3>{p.title}</h3></Link>
         <div className="price"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}</div>
         <div className="row">
-          <button className="btn sm" onClick={() => openAffiliate(p)}>اشتري الآن</button>
+          <button className="btn sm" onClick={() => buy(p)}>{platformOf(p.store).mode === 'form' ? 'اطلب الآن' : 'اشتري الآن'}</button>
           <button className={`btn sm ghost ${cart.includes(p.id) ? 'on' : ''}`} onClick={() => toggleCart(p.id)} aria-label="السلة">{cart.includes(p.id) ? '✓' : '+'} 🛍</button>
         </div>
       </div>

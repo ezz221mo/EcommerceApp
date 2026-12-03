@@ -9,6 +9,7 @@ import Cart from './pages/Cart.jsx';
 import Favorites from './pages/Favorites.jsx';
 import About from './pages/About.jsx';
 import Admin from './pages/Admin.jsx';
+import OrderModal from './OrderModal.jsx';
 
 function Header() {
   const { cart, favs } = useStore();
@@ -70,6 +71,7 @@ export default function App() {
         </Routes>
       </main>
       {!admin && <Footer />}
+      <OrderModal />
     </>
   );
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
+import { platformOf } from './config.js';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -13,6 +14,7 @@ export function StoreProvider({ children }) {
   const [cart, setCart] = useState(() => load('kx_cart', []));
   const [favs, setFavs] = useState(() => load('kx_favs', []));
   const [toast, setToast] = useState('');
+  const [orderFor, setOrderFor] = useState(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -32,8 +34,10 @@ export function StoreProvider({ children }) {
   const toggleCart = (id) => setCart((c) => { const has = c.includes(id); say(has ? 'اتشالت من السلة' : 'اتضافت للسلة'); return has ? c.filter((x) => x !== id) : [...c, id]; });
   const toggleFav = (id) => setFavs((f) => { const has = f.includes(id); say(has ? 'اتشالت من المفضلة' : 'اتضافت للمفضلة'); return has ? f.filter((x) => x !== id) : [...f, id]; });
 
+  const buy = (p) => { if (platformOf(p.store).mode === 'form') setOrderFor(p); else window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer'); };
+
   return (
-    <Ctx.Provider value={{ products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>
+    <Ctx.Provider value={{ buy, orderFor, setOrderFor, products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>
       {children}
       {toast && <div className="toast">{toast}</div>}
     </Ctx.Provider>

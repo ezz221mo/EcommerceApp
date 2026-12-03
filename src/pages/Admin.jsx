@@ -6,7 +6,7 @@ import { auth, db } from '../firebase.js';
 import { CATEGORIES, STORES, money, catLabel } from '../config.js';
 import { useStore } from '../store.jsx';
 
-const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', description: '', active: true };
+const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', description: '', sizes: '', colors: '', active: true };
 
 function Login({ onDone }) {
   const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
@@ -85,9 +85,14 @@ function Dashboard() {
         </div>
         <div className="two">
           <label>القسم<select value={form.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
-          <label>المتجر<select value={form.store} onChange={set('store')}>{STORES.map((s) => <option key={s}>{s}</option>)}</select></label>
+          <label>المنصة / المتجر<select value={form.store} onChange={set('store')}>{STORES.map((s) => <option key={s}>{s}</option>)}</select></label>
         </div>
         <label>رابط الأفلييت (بيفتح لما العميل يدوس اشتري)<input dir="ltr" value={form.affiliateUrl} onChange={set('affiliateUrl')} placeholder="https://..." required /></label>
+        <div className="two">
+          <label>المقاسات المتاحة (مفصولة بفاصلة، اختياري)<input value={form.sizes} onChange={set('sizes')} placeholder="S, M, L, XL" /></label>
+          <label>الألوان المتاحة (اختياري)<input value={form.colors} onChange={set('colors')} placeholder="أسود, أبيض" /></label>
+        </div>
+        <p className="note">منصات (تاجر، جاميكا، نادي الملوك، جمال، ضمان): الزرار بيفتح فورم طلب والطلب بيوصلك تيليجرام. باقي المنصات بيفتح رابط الأفلييت.</p>
         <label>كود الخصم (اختياري)<input dir="ltr" value={form.couponCode} onChange={set('couponCode')} /></label>
         <label>الوصف<textarea rows="3" value={form.description} onChange={set('description')} /></label>
         <label className="chk"><input type="checkbox" checked={form.active !== false} onChange={set('active')} /> ظاهر في المتجر</label>

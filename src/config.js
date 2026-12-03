@@ -9,6 +9,27 @@ export const CATEGORIES = [
   { id: 'bags', label: 'شنط' },
   { id: 'accessories', label: 'إكسسوارات وساعات' },
 ];
-export const STORES = ['أمازون مصر', 'نون', 'جوميا', 'علي إكسبريس', 'أخرى'];
 export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || 'ملابس';
 export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')} ج.م` : '');
+
+// Platforms. mode 'link' = customer buys on the store site through the affiliate link.
+// mode 'form' = the affiliate (Ezz) enters the order into the platform dashboard, so we collect customer data here.
+// Required fields per platform were verified only partly (Taager asks name + phone and advises a second phone);
+// the rest are not public, so the same full set is used until someone with an account confirms.
+export const PLATFORMS = [
+  { id: 'amazon', label: 'أمازون مصر', mode: 'link' },
+  { id: 'noon', label: 'نون', mode: 'link' },
+  { id: 'jumia', label: 'جوميا', mode: 'link' },
+  { id: 'aliexpress', label: 'علي إكسبريس', mode: 'link' },
+  { id: 'buyegypt', label: 'Buy Egypt', mode: 'link' },
+  { id: 'taager', label: 'تاجر', mode: 'form', fields: { phone2: 'recommended', city: 'optional' } },
+  { id: 'jamaykaa', label: 'جاميكا', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
+  { id: 'kingsaff', label: 'نادي الملوك', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
+  { id: 'jammal', label: 'جمال', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
+  { id: 'deamen', label: 'ضمان', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
+  { id: 'other', label: 'أخرى', mode: 'link' },
+];
+export const platformOf = (label) => PLATFORMS.find((p) => p.label === label) || { mode: 'link' };
+export const GOVERNORATES = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
+
+export const STORES = PLATFORMS.map((p) => p.label);

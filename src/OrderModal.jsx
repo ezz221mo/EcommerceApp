@@ -1,0 +1,70 @@
+import { useEffect, useState } from 'react';
+import { useStore } from './store.jsx';
+import { GOVERNORATES, PHONE_INTL, money, platformOf } from './config.js';
+
+const list = (v) => String(v || '').split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+const INIT = { name: '', phone: '', phone2: '', governorate: '', city: '', address: '', size: '', color: '', qty: 1, notes: '', website: '' };
+
+export default function OrderModal() {
+  const { orderFor: p, setOrderFor } = useStore();
+  const [f, setF] = useState(INIT); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [done, setDone] = useState(false);
+  useEffect(() => { if (p) { setF(INIT); setErr(''); setDone(false); } }, [p]);
+  useEffect(() => { document.body.style.overflow = p ? 'hidden' : ''; return () => { document.body.style.overflow = ''; }; }, [p]);
+  if (!p) return null;
+  const plat = platformOf(p.store); const fl = plat.fields || {};
+  const sizes = list(p.sizes); const colors = list(p.colors);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const wa = `https://wa.me/${PHONE_INTL}?text=${encodeURIComponent('عايز أطلب: ' + p.title)}`;
+
+  const submit = async (e) => {
+    e.preventDefault(); setErr('');
+    if (sizes.length && !f.size) return setErr('اختار المقاس');
+    if (colors.length && !f.color) return setErr('اختار اللون');
+    if (fl.phone2 === 'required' && !f.phone2) return setErr('اكتب رقم تليفون تاني');
+    if (fl.city === 'required' && !f.city.trim()) return setErr('اكتب المدينة أو المنطقة');
+    setBusy(true);
+    try {
+      const r = await fetch('/api/order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...f, productId: p.id, productTitle: p.title, platform: p.store, price: p.price, affiliateUrl: p.affiliateUrl }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) setDone(true); else setErr(j.error || 'حصلت مشكلة، جرب تاني أو كلمنا على واتساب.');
+    } catch { setErr('مفيش اتصال، جرب تاني.'); }
+    setBusy(false);
+  };
+
+  return (
+    <div className="ov" onClick={(e) => e.target === e.currentTarget && setOrderFor(null)} role="dialog" aria-modal="true">
+      <div className="md">
+        <button className="mx" onClick={() => setOrderFor(null)} aria-label="إغلاق">×</button>
+        {done ? (
+          <div className="ok"><div className="tick">✓</div><h2>وصلنا طلبك</h2><p>هنكلمك على رقمك لتأكيد الطلب. شكرا لثقتك في لبّيس.</p><button className="btn" onClick={() => setOrderFor(null)}>تمام</button></div>
+        ) : (
+          <form onSubmit={submit}>
+            <div className="mp"><img src={p.image} alt="" /><div><h3>{p.title}</h3><b>{money(p.price)}</b></div></div>
+            <p className="note">الدفع عند الاستلام. هنكلمك لتأكيد الطلب.</p>
+            <input className="hp" tabIndex="-1" autoComplete="off" value={f.website} onChange={set('website')} aria-hidden="true" />
+            <label>الاسم بالكامل<input value={f.name} onChange={set('name')} required autoComplete="name" /></label>
+            <div className="two">
+              <label>رقم التليفون<input dir="ltr" inputMode="tel" value={f.phone} onChange={set('phone')} placeholder="01xxxxxxxxx" required autoComplete="tel" /></label>
+              <label>تليفون تاني {fl.phone2 === 'required' ? '' : '(اختياري)'}<input dir="ltr" inputMode="tel" value={f.phone2} onChange={set('phone2')} placeholder="01xxxxxxxxx" /></label>
+            </div>
+            <div className="two">
+              <label>المحافظة<select value={f.governorate} onChange={set('governorate')} required><option value="">اختار</option>{GOVERNORATES.map((g) => <option key={g}>{g}</option>)}</select></label>
+              <label>المدينة / المنطقة {fl.city === 'required' ? '' : '(اختياري)'}<input value={f.city} onChange={set('city')} /></label>
+            </div>
+            <label>العنوان بالتفصيل<textarea rows="2" value={f.address} onChange={set('address')} required placeholder="الشارع، رقم العمارة، الدور، علامة مميزة" /></label>
+            {(sizes.length > 0 || colors.length > 0) && <div className="two">
+              {sizes.length > 0 && <label>المقاس<select value={f.size} onChange={set('size')}><option value="">اختار</option>{sizes.map((s) => <option key={s}>{s}</option>)}</select></label>}
+              {colors.length > 0 && <label>اللون<select value={f.color} onChange={set('color')}><option value="">اختار</option>{colors.map((s) => <option key={s}>{s}</option>)}</select></label>}
+            </div>}
+            <div className="two">
+              <label>الكمية<input type="number" min="1" max="20" value={f.qty} onChange={set('qty')} /></label>
+              <label>ملاحظات (اختياري)<input value={f.notes} onChange={set('notes')} /></label>
+            </div>
+            {err && <p className="err">{err}</p>}
+            <div className="row"><button className="btn lg" disabled={busy}>{busy ? 'جاري الإرسال...' : 'تأكيد الطلب'}</button><a className="btn lg wa" href={wa} target="_blank" rel="noopener noreferrer">واتساب</a></div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
