@@ -47,7 +47,7 @@ function Footer() {
       <div className="wrap foot-in">
         <div>
           <div className="brand light"><img src="/logo.png" alt="" width="36" height="36" /><span>{BRAND}</span></div>
-          <p>لبس شيك بسعر حلو، مختار من أكبر المتاجر. اطلب من الموقع وهنكلمك لتأكيد الطلب.</p>
+          <p>لبس شيك بسعر حلو، مختار من المتاجر والمنصات اللي بنشتغل معاها. اطلب من الموقع وهنكلمك لتأكيد الطلب.</p>
         </div>
         <div>
           <h4>روابط</h4>

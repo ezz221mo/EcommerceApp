@@ -5,9 +5,9 @@ import { BRAND, PHONE_DISPLAY, PHONE_INTL, PLATFORMS, CATEGORIES, TIKTOK_URL, FA
 import { IWhatsapp, ITiktok, IFacebook, ITag, IShield, ISpark, IStore, IBox, IPhone } from '../icons.jsx';
 
 const VALUES = [
-  [ITag, 'بنقارن قبلك', 'بنراجع الأسعار في المتاجر ونجيب الأرخص من نفس النوع والجودة، فمتضيعش وقتك في البحث.'],
+  [ITag, 'اختيار بعناية', 'بنراجع المنتجات وبنختار اللي سعره مناسب وجودته كويسة، فمتضيعش وقتك في البحث.'],
   [IShield, 'من متاجر معروفة', 'كل المنتجات من منصات ومتاجر مصرية وعالمية معروفة، وبتشتري بشروط المتجر نفسه.'],
-  [ISpark, 'من غير أي زيادة', 'سعرك هو سعر المتجر. إحنا بناخد عمولة صغيرة من المتجر نفسه، مش منك.'],
+  [ISpark, 'السعر واضح', 'اللي بتشوفه في الصفحة هو اللي بتدفعه. إحنا بناخد عمولة صغيرة من المتجر أو المنصة نفسها، مش منك.'],
 ];
 const KIND = { amazon: 'متجر إلكتروني', noon: 'متجر إلكتروني', jumia: 'متجر إلكتروني', aliexpress: 'متجر عالمي', buyegypt: 'متجر إلكتروني', taager: 'منصة بيع بالتوصيل', jamaykaa: 'منصة بيع بالتوصيل', kingsaff: 'منصة بيع بالتوصيل', jammal: 'منصة بيع بالتوصيل', deamen: 'منصة بيع بالتوصيل' };
 const FAQ = [
@@ -21,15 +21,16 @@ const FAQ = [
 
 export default function About() {
   const { products } = useStore();
-  const plats = PLATFORMS.filter((p) => p.id !== 'other');
+  const used = new Set(products.map((x) => x.store));
+  const plats = PLATFORMS.filter((p) => (used.size ? used.has(p.label) : ['تاجر', 'نون'].includes(p.label)));
   const stats = [[products.length, 'منتج متاح دلوقتي'], [plats.length, 'منصة ومتجر'], [CATEGORIES.length, 'أقسام']];
   return (
     <div className="about-page">
       <section className="a-hero">
         <div className="wrap a-hero-in">
           <span className="pill">عن {BRAND}</span>
-          <h1>بنختارلك الأحسن والأرخص، <em>وإنت تطلب براحتك</em></h1>
-          <p>{BRAND} براند أفلييت مصري. بندور في برامج العمولة بتاعة المتاجر والمنصات الكبيرة، ونجمعلك أحسن وأرخص الملابس في مكان واحد.</p>
+          <h1>بنختارلك ملابس حلوة وسعرها مناسب، <em>وإنت تطلب براحتك</em></h1>
+          <p>{BRAND} براند أفلييت مصري. بنشتغل ببرامج العمولة بتاعة المتاجر والمنصات، ونجمعلك ملابس مختارة بعناية في مكان واحد.</p>
           <div className="row"><Link className="btn lg" to="/products">تصفح المنتجات</Link><a className="btn lg outline" href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer"><IWhatsapp /> كلمنا</a></div>
         </div>
       </section>
@@ -40,7 +41,7 @@ export default function About() {
 
       <section className="wrap sec">
         <h2>مين إحنا؟</h2>
-        <p className="lead">مبنبيعش ولا بنوصل حاجة بنفسنا. شغلنا إننا نوفرلك وقت البحث: بنقارن الأسعار، ونختار المنتجات الكويسة، ونوصلك للمتجر أو المنصة اللي بتديك أحسن سعر.</p>
+        <p className="lead">مبنبيعش ولا بنوصل حاجة بنفسنا. شغلنا إننا نوفرلك وقت البحث: بنختار المنتجات الكويسة، ونوصلك للمتجر أو المنصة اللي بتبيعها.</p>
         <div className="vals">{VALUES.map(([I, t, d]) => <div key={t} className="val"><span className="vi"><I /></span><h3>{t}</h3><p>{d}</p></div>)}</div>
       </section>
 
@@ -51,7 +52,7 @@ export default function About() {
 
       <section className="wrap sec">
         <h2>المنصات اللي بنشتغل معاها</h2>
-        <p className="lead">بنختار منتجاتنا من برامج العمولة بتاعة المتاجر والمنصات دي. كل منتج بيتباع ويتشحن من المتجر أو المنصة نفسها.</p>
+        <p className="lead">دلوقتي بنشتغل مع تاجر ونون، وبنختار منتجاتنا من برامج العمولة بتاعتهم. كل منتج بيتباع ويتشحن من المتجر أو المنصة نفسها. ومنصات تانية هنضيفها أول ما نشترك فيها.</p>
         <div className="plats">
           {plats.map((p) => <div key={p.id} className="plat"><span className="pi">{p.mode === 'form' ? <IBox /> : <IStore />}</span><b>{p.label}</b><small>{KIND[p.id]}</small></div>)}
         </div>

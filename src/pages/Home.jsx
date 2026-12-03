@@ -20,7 +20,7 @@ export default function Home() {
         <div className="wrap hero-in">
           <span className="pill">ملابس مختارة بسعر حلو</span>
           <h1>لبس شيك وسعره حلو، <em>اختيارنا ليك</em></h1>
-          <p>{BRAND} بيجمعلك أحسن وأرخص الملابس من أكبر المتاجر في مكان واحد. اختار اللي يعجبك، اطلبه من الموقع، وهنكلمك على التليفون لتأكيد الطلب. الدفع عند الاستلام.</p>
+          <p>{BRAND} بيجمعلك ملابس مختارة من المتاجر والمنصات اللي بنشتغل معاها في مكان واحد. اختار اللي يعجبك، اطلبه من الموقع، وهنكلمك على التليفون لتأكيد الطلب.</p>
           <div className="row"><Link to="/products" className="btn lg">تصفح المنتجات</Link><Link to="/about" className="btn lg outline">إزاي بنشتغل؟</Link></div>
         </div>
       </section>
