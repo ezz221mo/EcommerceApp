@@ -62,7 +62,9 @@ function Footer() {
           <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك</a>
         </div>
       </div>
-      <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. بنكسب عمولة صغيرة من المتاجر لما تشتري من خلال روابطنا، من غير أي زيادة عليك.</div>
+      <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. بنكسب عمولة صغيرة من المتاجر لما تشتري من خلال روابطنا، من غير أي زيادة عليك.
+        <div className="zodex">© {new Date().getFullYear()} Zodex. جميع الحقوق محفوظة</div>
+      </div>
     </footer>
   );
 }

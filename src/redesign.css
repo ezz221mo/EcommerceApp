@@ -188,3 +188,4 @@ main>*,.wrap>.ph-row,.pd>*{animation:up .5s ease both}
 .md.pform{max-width:640px}
 .md.pform form{display:grid;gap:10px}
 .md.pform h2{font-size:1.2rem}
+.copy .zodex{margin-top:4px;opacity:.65;font-size:.8rem;direction:ltr;text-align:center}
