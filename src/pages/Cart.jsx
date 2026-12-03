@@ -11,14 +11,14 @@ export default function Cart() {
       <h1 className="ph">السلة</h1>
       {!items.length ? <div className="empty"><p>السلة فاضية.</p><Link className="btn" to="/products">تصفح المنتجات</Link></div> : (
         <>
-          <p className="note">كل منتج بيتشترى لوحده: إما من متجره الأصلي أو بنموذج طلب، فدوس "اشتري" على كل منتج.</p>
+          <p className="note">كل منتج بيتشترى لوحده: إما من متجره الأصلي أو بنموذج طلب، فدوس "اطلب الآن" على كل منتج.</p>
           <div className="list">
             {items.map((p) => (
               <div className="li" key={p.id}>
                 <Link to={`/products/${p.id}`}><img src={p.image} alt="" /></Link>
-                <div className="li-i"><Link to={`/products/${p.id}`}><h3>{p.title}</h3></Link><span className="cat">{p.store}</span><b>{money(p.price)}</b>
+                <div className="li-i"><Link to={`/products/${p.id}`}><h3>{p.title}</h3></Link><b>{money(p.price)}</b>
                   {p.couponCode && <small>كوبون: <code>{p.couponCode}</code></small>}</div>
-                <div className="li-a"><button className="btn sm" onClick={() => buy(p)}>اشتري</button><button className="x" onClick={() => toggleCart(p.id)}>حذف</button></div>
+                <div className="li-a"><button className="btn sm" onClick={() => buy(p)}>اطلب الآن</button><button className="x" onClick={() => toggleCart(p.id)}>حذف</button></div>
               </div>
             ))}
           </div>

@@ -6,7 +6,7 @@ import { auth, db } from '../firebase.js';
 import { CATEGORIES, STORES, money, catLabel, ADMIN_EMAIL } from '../config.js';
 import { useStore } from '../store.jsx';
 
-const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', description: '', sizes: '', colors: '', active: true };
+const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', images: '', videos: '', description: '', sizes: '', colors: '', active: true };
 
 function Login() {
   const [mode, setMode] = useState('login');
@@ -66,7 +66,8 @@ function Dashboard() {
     if (!/^https?:\/\//i.test(form.affiliateUrl)) return flash('رابط الأفلييت لازم يبدأ بـ https://');
     if (!/^https?:\/\//i.test(form.image)) return flash('رابط الصورة لازم يبدأ بـ https://');
     setBusy(true);
-    const data = { ...form, type: 'affiliate', price: Number(form.price), oldPrice: form.oldPrice ? Number(form.oldPrice) : 0, updatedAt: Date.now() };
+    const urls = (v) => (Array.isArray(v) ? v.join('\n') : String(v || '')).split(/\r?\n/).map((x) => x.trim()).filter((x) => /^https?:\/\//i.test(x));
+    const data = { ...form, images: urls(form.images), videos: urls(form.videos), type: 'affiliate', price: Number(form.price), oldPrice: form.oldPrice ? Number(form.oldPrice) : 0, updatedAt: Date.now() };
     try {
       if (editId) await updateDoc(doc(db, 'products', editId), data);
       else await addDoc(collection(db, 'products'), { ...data, createdAt: Date.now() });
@@ -74,7 +75,7 @@ function Dashboard() {
     } catch { flash('فشل الحفظ. تأكد إنك أدمن.'); }
     setBusy(false);
   };
-  const edit = (p) => { setEditId(p.id); setForm({ ...EMPTY, ...p }); window.scrollTo(0, 0); };
+  const edit = (p) => { setEditId(p.id); setForm({ ...EMPTY, ...p, images: (p.images || []).join('\n'), videos: (p.videos || []).join('\n') }); window.scrollTo(0, 0); };
   const del = async (p) => { if (!confirm(`مسح "${p.title}"؟`)) return; await deleteDoc(doc(db, 'products', p.id)); await load(); refresh(); };
   const wipeLegacy = async () => {
     if (!confirm(`هيمسح ${legacy} منتج قديم من المتجر القديم نهائيا. متأكد؟`)) return;
@@ -103,6 +104,8 @@ function Dashboard() {
           <label>المنصة / المتجر<select value={form.store} onChange={set('store')}>{STORES.map((s) => <option key={s}>{s}</option>)}</select></label>
         </div>
         <label>رابط الأفلييت (بيفتح لما العميل يدوس اشتري)<input dir="ltr" value={form.affiliateUrl} onChange={set('affiliateUrl')} placeholder="https://..." required /></label>
+        <label>صور إضافية (رابط في كل سطر، كل صور المصدر)<textarea dir="ltr" rows="4" value={form.images} onChange={set('images')} placeholder="https://..." /></label>
+        <label>فيديوهات (رابط في كل سطر، اختياري)<textarea dir="ltr" rows="2" value={form.videos} onChange={set('videos')} placeholder="https://...mp4 أو يوتيوب" /></label>
         <div className="two">
           <label>المقاسات المتاحة (مفصولة بفاصلة، اختياري)<input value={form.sizes} onChange={set('sizes')} placeholder="S, M, L, XL" /></label>
           <label>الألوان المتاحة (اختياري)<input value={form.colors} onChange={set('colors')} placeholder="أسود, أبيض" /></label>

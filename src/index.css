@@ -76,3 +76,11 @@ button,input,select,textarea{font:inherit;color:inherit}
 .ok{text-align:center;padding:24px 8px;display:flex;flex-direction:column;align-items:center;gap:10px}.tick{width:64px;height:64px;border-radius:50%;background:#1f9d55;color:#fff;font-size:2rem;display:grid;place-items:center}
 .okmsg{color:#17804a;font-size:.92rem;text-align:center}.lnk{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.lnk button,.back{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.9rem;text-decoration:underline}
 .trust{background:var(--paper);border-bottom:1px solid var(--line)}.trust-in{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:14px;padding-bottom:14px}@media(min-width:720px){.trust-in{grid-template-columns:repeat(4,1fr)}}.trust-in div{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;justify-content:center}.trust-in span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sand);color:var(--copper)}
+
+.gal{min-width:0}.dimg .gv{width:100%;aspect-ratio:4/5;border:0;background:#000;display:block}
+.thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.thumbs button{flex:0 0 64px;height:64px;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#fff;padding:0;cursor:pointer}
+.thumbs button.on{border-color:var(--brand,#c8643a)}.thumbs img{width:100%;height:100%;object-fit:cover}
+.thumbs .pv{display:grid;place-items:center;width:100%;height:100%;background:#0f1b2d;color:#fff;font-size:1.3rem}
+.opt{margin:6px 0;color:#374151}
+.card .btn.sm{white-space:nowrap;padding-inline:14px}
