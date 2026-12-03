@@ -1,32 +1,47 @@
 import { useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
-import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail, signOut, onAuthStateChanged } from 'firebase/auth';
+import { collection, getDocs, doc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
 import { auth, db } from '../firebase.js';
-import { CATEGORIES, STORES, money, catLabel } from '../config.js';
+import { CATEGORIES, STORES, money, catLabel, ADMIN_EMAIL } from '../config.js';
 import { useStore } from '../store.jsx';
 
 const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', description: '', sizes: '', colors: '', active: true };
 
-function Login({ onDone }) {
-  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+function Login() {
+  const [mode, setMode] = useState('login');
+  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [info, setInfo] = useState(''); const [busy, setBusy] = useState(false);
+  const isAdmin = email.trim().toLowerCase() === ADMIN_EMAIL;
   const go = async (e) => {
-    e.preventDefault(); setBusy(true); setErr('');
+    e.preventDefault(); setErr(''); setInfo('');
+    if (!isAdmin) return setErr('الإيميل ده مش مسموح له بدخول لوحة التحكم.');
+    setBusy(true);
     try {
-      const cred = await signInWithEmailAndPassword(auth, email.trim(), pw);
-      const snap = await getDoc(doc(db, 'users', cred.user.uid));
-      if (!['admin', 'store_owner'].includes(snap.data()?.role)) { await signOut(auth); setErr('الحساب ده مش أدمن.'); }
-      else onDone();
-    } catch { setErr('الإيميل أو كلمة السر غلط.'); }
+      if (mode === 'reset') { await sendPasswordResetEmail(auth, email.trim()); setInfo('بعتنالك لينك تغيير كلمة السر على الإيميل. شوف الإنبوكس والسبام.'); }
+      else if (mode === 'signup') {
+        if (pw.length < 8) throw Object.assign(new Error('x'), { code: 'short' });
+        const c = await createUserWithEmailAndPassword(auth, email.trim(), pw);
+        await sendEmailVerification(c.user);
+        setInfo('اتعمل الحساب. بعتنالك لينك تفعيل على الإيميل، افتحه ثم ادخل.');
+      } else await signInWithEmailAndPassword(auth, email.trim(), pw);
+    } catch (x) {
+      const c = x.code || '';
+      setErr(c === 'short' ? 'كلمة السر لازم 8 حروف على الأقل.' : c.includes('email-already') ? 'الحساب موجود، اختار دخول أو نسيت كلمة السر.' : c.includes('too-many') ? 'محاولات كتير، استنى شوية.' : 'الإيميل أو كلمة السر غلط.');
+    }
     setBusy(false);
   };
   return (
     <div className="login"><form onSubmit={go} className="lbox">
-      <img src="/logo.png" width="64" height="64" alt="" /><h2>دخول الأدمن</h2>
+      <img src="/logo.png" width="64" height="64" alt="" /><h2>{mode === 'signup' ? 'إنشاء حساب الأدمن' : mode === 'reset' ? 'نسيت كلمة السر' : 'دخول الأدمن'}</h2>
       <input type="email" placeholder="الإيميل" value={email} onChange={(e) => setEmail(e.target.value)} required dir="ltr" autoComplete="username" />
-      <input type="password" placeholder="كلمة السر" value={pw} onChange={(e) => setPw(e.target.value)} required dir="ltr" autoComplete="current-password" />
-      {err && <p className="err">{err}</p>}
-      <button className="btn" disabled={busy}>{busy ? '...' : 'دخول'}</button>
+      {mode !== 'reset' && <input type="password" placeholder="كلمة السر" value={pw} onChange={(e) => setPw(e.target.value)} required dir="ltr" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} />}
+      {err && <p className="err">{err}</p>}{info && <p className="okmsg">{info}</p>}
+      <button className="btn" disabled={busy}>{busy ? '...' : mode === 'signup' ? 'إنشاء الحساب' : mode === 'reset' ? 'ابعت لينك التغيير' : 'دخول'}</button>
+      <div className="lnk">
+        {mode !== 'login' && <button type="button" onClick={() => setMode('login')}>دخول</button>}
+        {mode !== 'reset' && <button type="button" onClick={() => setMode('reset')}>نسيت كلمة السر</button>}
+        {mode !== 'signup' && <button type="button" onClick={() => setMode('signup')}>أول مرة؟ أنشئ الحساب</button>}
+      </div>
       <Link to="/" className="back">← رجوع للمتجر</Link>
     </form></div>
   );
@@ -113,11 +128,20 @@ function Dashboard() {
 }
 
 export default function Admin() {
-  const [state, setState] = useState('loading');
-  useEffect(() => onAuthStateChanged(auth, async (u) => {
-    if (!u) return setState('out');
-    try { const s = await getDoc(doc(db, 'users', u.uid)); setState(['admin', 'store_owner'].includes(s.data()?.role) ? 'in' : 'out'); } catch { setState('out'); }
-  }), []);
-  if (state === 'loading') return <div className="empty">...</div>;
-  return state === 'in' ? <Dashboard /> : <Login onDone={() => setState('in')} />;
+  const [user, setUser] = useState(undefined); const [sent, setSent] = useState(false);
+  useEffect(() => onAuthStateChanged(auth, (u) => setUser(u || null)), []);
+  if (user === undefined) return <div className="empty">...</div>;
+  if (!user) return <Login />;
+  const ok = (user.email || '').toLowerCase() === ADMIN_EMAIL;
+  if (ok && user.emailVerified) return <Dashboard />;
+  return (
+    <div className="login"><div className="lbox">
+      <img src="/logo.png" width="64" height="64" alt="" />
+      {ok ? <><h2>فعّل الإيميل</h2><p>افتح لينك التفعيل اللي اتبعتلك على {user.email} وبعدها اعمل تحديث للصفحة.</p>
+        <button className="btn" onClick={async () => { await sendEmailVerification(user); setSent(true); }}>{sent ? 'اتبعت' : 'ابعت لينك التفعيل تاني'}</button>
+        <button className="btn ghost" onClick={async () => { await user.reload(); window.location.reload(); }}>فعّلت، حدّث</button></>
+        : <><h2>الحساب ده مش أدمن</h2></>}
+      <button className="back" onClick={() => signOut(auth)}>خروج</button>
+    </div></div>
+  );
 }

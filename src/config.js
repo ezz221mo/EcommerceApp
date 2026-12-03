@@ -33,3 +33,6 @@ export const platformOf = (label) => PLATFORMS.find((p) => p.label === label) ||
 export const GOVERNORATES = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 
 export const STORES = PLATFORMS.map((p) => p.label);
+
+// The only account allowed to manage the store. Firestore rules enforce the same email (see firestore.rules).
+export const ADMIN_EMAIL = 'ezz78356@gmail.com';

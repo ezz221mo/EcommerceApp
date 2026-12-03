@@ -74,3 +74,4 @@ button,input,select,textarea{font:inherit;color:inherit}
 .mp{display:flex;gap:12px;align-items:center;padding-inline-start:44px}.mp img{width:56px;height:70px;object-fit:cover;border-radius:10px}.mp h3{font-size:1rem}.mp b{color:var(--copper)}
 .hp{position:absolute!important;left:-9999px;opacity:0;height:0;width:0;padding:0!important;border:0!important}
 .ok{text-align:center;padding:24px 8px;display:flex;flex-direction:column;align-items:center;gap:10px}.tick{width:64px;height:64px;border-radius:50%;background:#1f9d55;color:#fff;font-size:2rem;display:grid;place-items:center}
+.okmsg{color:#17804a;font-size:.92rem;text-align:center}.lnk{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.lnk button,.back{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.9rem;text-decoration:underline}
