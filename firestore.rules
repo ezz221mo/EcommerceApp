@@ -6,11 +6,31 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'ezz78356@gmail.com';
     }
+    function counterOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
     // Public store: anyone reads products, only the verified admin email writes them.
     match /products/{id} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
+    // Visit counters: visitors can only bump visits/views/clicks, never read or delete.
+    // (Anonymous increments are how counting works without a server; totals can in
+    // theory be inflated by a determined stranger.)
+    match /daily/{id} {
+      allow read: if isAdmin();
+      allow create: if counterOnly(['visits', 'views', 'clicks']);
+      allow update: if counterOnly(['visits', 'views', 'clicks']);
+      allow delete: if false;
+    }
+    match /productStats/{id} {
+      allow read: if isAdmin();
+      allow create: if counterOnly(['views', 'clicks']);
+      allow update: if counterOnly(['views', 'clicks']);
+      allow delete: if false;
+    }
+    // Manual platform numbers: private, admin only.
+    match /platformStats/{id} { allow read, write: if isAdmin(); }
     // Old store collections are closed. The admin can still clean up old docs.
     match /categories/{id} { allow read, write: if isAdmin(); }
     match /{document=**} { allow read, write: if false; }

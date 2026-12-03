@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { platformOf } from './config.js';
+import { track, trackVisit } from './track.js';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
@@ -26,7 +27,7 @@ export function StoreProvider({ children }) {
     } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }
     setLoading(false);
   }, []);
-  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => { refresh(); trackVisit(); }, [refresh]);
   useEffect(() => { localStorage.setItem('kx_cart', JSON.stringify(cart)); }, [cart]);
   useEffect(() => { localStorage.setItem('kx_favs', JSON.stringify(favs)); }, [favs]);
   const say = (m) => { setToast(m); setTimeout(() => setToast(''), 2200); };
@@ -34,7 +35,7 @@ export function StoreProvider({ children }) {
   const toggleCart = (id) => setCart((c) => { const has = c.includes(id); say(has ? 'اتشالت من السلة' : 'اتضافت للسلة'); return has ? c.filter((x) => x !== id) : [...c, id]; });
   const toggleFav = (id) => setFavs((f) => { const has = f.includes(id); say(has ? 'اتشالت من المفضلة' : 'اتضافت للمفضلة'); return has ? f.filter((x) => x !== id) : [...f, id]; });
 
-  const buy = (p) => { if (platformOf(p.store).mode === 'form') setOrderFor(p); else window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer'); };
+  const buy = (p) => { track('clicks', p.id); if (platformOf(p.store).mode === 'form') setOrderFor(p); else window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer'); };
 
   return (
     <Ctx.Provider value={{ buy, orderFor, setOrderFor, products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>

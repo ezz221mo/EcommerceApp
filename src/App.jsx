@@ -2,7 +2,7 @@ import { Routes, Route, Link, NavLink, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { IHeart, IBag, IMenu, IClose } from './icons.jsx';
 import { useStore } from './store.jsx';
-import { BRAND, PHONE_DISPLAY, PHONE_INTL, TIKTOK_URL, FACEBOOK_URL, WHATSAPP_GROUP_URL } from './config.js';
+import { BRAND, PHONE_DISPLAY, PHONE_INTL, TIKTOK_URL, FACEBOOK_URL, WHATSAPP_GROUP_URL, ADMIN_PATH } from './config.js';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -69,7 +69,7 @@ function Footer() {
 export default function App() {
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
-  const admin = pathname.startsWith('/admin');
+  const admin = pathname.startsWith(ADMIN_PATH);
   return (
     <>
       {!admin && <Header />}
@@ -81,7 +81,7 @@ export default function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/favorites" element={<Favorites />} />
           <Route path="/about" element={<About />} />
-          <Route path="/admin" element={<Admin />} />
+          <Route path={ADMIN_PATH} element={<Admin />} />
           <Route path="*" element={<div className="wrap empty"><h2>الصفحة مش موجودة</h2><Link className="btn" to="/">الرئيسية</Link></div>} />
         </Routes>
       </main>

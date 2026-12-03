@@ -1,5 +1,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
+import { useEffect } from 'react';
+import { track } from '../track.js';
 import { Loading, Gallery, Grid, discount } from '../components.jsx';
 import { money, catLabel, platformOf, PHONE_INTL } from '../config.js';
 import { splitList, linesOf, specsOf, sizeSort, swatch } from '../lib.js';
@@ -17,7 +19,16 @@ function Block({ icon: I, title, children, cls = '' }) {
 export default function ProductDetail() {
   const { id } = useParams();
   const { products, loading, favs, toggleFav, cart, toggleCart, say, buy } = useStore();
+  useEffect(() => {
+    try {
+      const k = 'lb_pv_' + id;
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+    } catch { /* ignore */ }
+    track('views', id);
+  }, [id]);
   if (loading) return <Loading />;
+  
   const p = products.find((x) => x.id === id);
   if (!p) return <div className="wrap empty"><h2>المنتج مش موجود</h2><Link className="btn" to="/products">رجوع للمنتجات</Link></div>;
   const d = discount(p);

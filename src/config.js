@@ -36,6 +36,7 @@ export const STORES = PLATFORMS.map((p) => p.label);
 
 // The only account allowed to manage the store. Firestore rules enforce the same email (see firestore.rules).
 export const ADMIN_EMAIL = 'ezz78356@gmail.com';
+export const ADMIN_PATH = '/lo-9x4m7q';
 
 export const TIKTOK_URL = 'https://www.tiktok.com/@labeas0';
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597272956102';
