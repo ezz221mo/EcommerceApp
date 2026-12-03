@@ -1,0 +1,118 @@
+import { useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from 'firebase/auth';
+import { collection, getDocs, doc, getDoc, addDoc, updateDoc, deleteDoc } from 'firebase/firestore';
+import { auth, db } from '../firebase.js';
+import { CATEGORIES, STORES, money, catLabel } from '../config.js';
+import { useStore } from '../store.jsx';
+
+const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', description: '', active: true };
+
+function Login({ onDone }) {
+  const [email, setEmail] = useState(''); const [pw, setPw] = useState(''); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  const go = async (e) => {
+    e.preventDefault(); setBusy(true); setErr('');
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email.trim(), pw);
+      const snap = await getDoc(doc(db, 'users', cred.user.uid));
+      if (!['admin', 'store_owner'].includes(snap.data()?.role)) { await signOut(auth); setErr('الحساب ده مش أدمن.'); }
+      else onDone();
+    } catch { setErr('الإيميل أو كلمة السر غلط.'); }
+    setBusy(false);
+  };
+  return (
+    <div className="login"><form onSubmit={go} className="lbox">
+      <img src="/logo.png" width="64" height="64" alt="" /><h2>دخول الأدمن</h2>
+      <input type="email" placeholder="الإيميل" value={email} onChange={(e) => setEmail(e.target.value)} required dir="ltr" autoComplete="username" />
+      <input type="password" placeholder="كلمة السر" value={pw} onChange={(e) => setPw(e.target.value)} required dir="ltr" autoComplete="current-password" />
+      {err && <p className="err">{err}</p>}
+      <button className="btn" disabled={busy}>{busy ? '...' : 'دخول'}</button>
+      <Link to="/" className="back">← رجوع للمتجر</Link>
+    </form></div>
+  );
+}
+
+function Dashboard() {
+  const { refresh } = useStore();
+  const [items, setItems] = useState([]); const [legacy, setLegacy] = useState(0);
+  const [form, setForm] = useState(EMPTY); const [editId, setEditId] = useState(null); const [msg, setMsg] = useState(''); const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    const snap = await getDocs(collection(db, 'products'));
+    const all = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+    setItems(all.filter((p) => p.type === 'affiliate').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)));
+    setLegacy(all.filter((p) => p.type !== 'affiliate').length);
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const set = (k) => (e) => setForm({ ...form, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
+  const flash = (m) => { setMsg(m); setTimeout(() => setMsg(''), 2500); };
+
+  const save = async (e) => {
+    e.preventDefault();
+    if (!/^https?:\/\//i.test(form.affiliateUrl)) return flash('رابط الأفلييت لازم يبدأ بـ https://');
+    if (!/^https?:\/\//i.test(form.image)) return flash('رابط الصورة لازم يبدأ بـ https://');
+    setBusy(true);
+    const data = { ...form, type: 'affiliate', price: Number(form.price), oldPrice: form.oldPrice ? Number(form.oldPrice) : 0, updatedAt: Date.now() };
+    try {
+      if (editId) await updateDoc(doc(db, 'products', editId), data);
+      else await addDoc(collection(db, 'products'), { ...data, createdAt: Date.now() });
+      setForm(EMPTY); setEditId(null); flash('اتحفظ'); await load(); refresh();
+    } catch { flash('فشل الحفظ. تأكد إنك أدمن.'); }
+    setBusy(false);
+  };
+  const edit = (p) => { setEditId(p.id); setForm({ ...EMPTY, ...p }); window.scrollTo(0, 0); };
+  const del = async (p) => { if (!confirm(`مسح "${p.title}"؟`)) return; await deleteDoc(doc(db, 'products', p.id)); await load(); refresh(); };
+  const wipeLegacy = async () => {
+    if (!confirm(`هيمسح ${legacy} منتج قديم من المتجر القديم نهائيا. متأكد؟`)) return;
+    setBusy(true);
+    const snap = await getDocs(collection(db, 'products'));
+    for (const d of snap.docs) if (d.data().type !== 'affiliate') await deleteDoc(d.ref);
+    try { const cs = await getDocs(collection(db, 'categories')); for (const d of cs.docs) await deleteDoc(d.ref); } catch { /* ignore */ }
+    await load(); refresh(); setBusy(false); flash('اتمسحت المنتجات القديمة');
+  };
+
+  return (
+    <div className="adm wrap">
+      <div className="adm-h"><h1>لوحة التحكم</h1><div className="row"><Link to="/" className="btn ghost sm">المتجر</Link><button className="btn ghost sm" onClick={() => signOut(auth)}>خروج</button></div></div>
+      {msg && <div className="flash">{msg}</div>}
+      {legacy > 0 && <div className="warn">فيه {legacy} منتج قديم من المتجر القديم مش ظاهر للزوار. <button className="btn sm" disabled={busy} onClick={wipeLegacy}>امسحهم نهائيا</button></div>}
+      <form className="aform" onSubmit={save}>
+        <h2>{editId ? 'تعديل منتج' : 'إضافة منتج'}</h2>
+        <label>اسم المنتج<input value={form.title} onChange={set('title')} required /></label>
+        <label>رابط الصورة<input dir="ltr" value={form.image} onChange={set('image')} placeholder="https://..." required /></label>
+        <div className="two">
+          <label>السعر (ج.م)<input type="number" min="0" value={form.price} onChange={set('price')} required /></label>
+          <label>السعر قبل الخصم (اختياري)<input type="number" min="0" value={form.oldPrice} onChange={set('oldPrice')} /></label>
+        </div>
+        <div className="two">
+          <label>القسم<select value={form.category} onChange={set('category')}>{CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}</select></label>
+          <label>المتجر<select value={form.store} onChange={set('store')}>{STORES.map((s) => <option key={s}>{s}</option>)}</select></label>
+        </div>
+        <label>رابط الأفلييت (بيفتح لما العميل يدوس اشتري)<input dir="ltr" value={form.affiliateUrl} onChange={set('affiliateUrl')} placeholder="https://..." required /></label>
+        <label>كود الخصم (اختياري)<input dir="ltr" value={form.couponCode} onChange={set('couponCode')} /></label>
+        <label>الوصف<textarea rows="3" value={form.description} onChange={set('description')} /></label>
+        <label className="chk"><input type="checkbox" checked={form.active !== false} onChange={set('active')} /> ظاهر في المتجر</label>
+        <div className="row"><button className="btn" disabled={busy}>{editId ? 'حفظ التعديل' : 'إضافة'}</button>{editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setForm(EMPTY); }}>إلغاء</button>}</div>
+      </form>
+      <h2>المنتجات ({items.length})</h2>
+      <div className="tbl">
+        {items.map((p) => (
+          <div className="trow" key={p.id}>
+            <img src={p.image} alt="" /><div className="ti"><b>{p.title}</b><span>{catLabel(p.category)} · {p.store} · {money(p.price)}{p.active === false ? ' · مخفي' : ''}</span><a dir="ltr" href={p.affiliateUrl} target="_blank" rel="noopener noreferrer">{p.affiliateUrl}</a></div>
+            <div className="row"><button className="btn sm ghost" onClick={() => edit(p)}>تعديل</button><button className="btn sm danger" onClick={() => del(p)}>مسح</button></div>
+          </div>
+        ))}
+        {!items.length && <div className="empty">لسه مفيش منتجات. ضيف أول منتج من فوق.</div>}
+      </div>
+    </div>
+  );
+}
+
+export default function Admin() {
+  const [state, setState] = useState('loading');
+  useEffect(() => onAuthStateChanged(auth, async (u) => {
+    if (!u) return setState('out');
+    try { const s = await getDoc(doc(db, 'users', u.uid)); setState(['admin', 'store_owner'].includes(s.data()?.role) ? 'in' : 'out'); } catch { setState('out'); }
+  }), []);
+  if (state === 'loading') return <div className="empty">...</div>;
+  return state === 'in' ? <Dashboard /> : <Login onDone={() => setState('in')} />;
+}

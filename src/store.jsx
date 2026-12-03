@@ -1,0 +1,41 @@
+import { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import { collection, getDocs } from 'firebase/firestore';
+import { db } from './firebase.js';
+
+const Ctx = createContext(null);
+export const useStore = () => useContext(Ctx);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+
+export function StoreProvider({ children }) {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [cart, setCart] = useState(() => load('kx_cart', []));
+  const [favs, setFavs] = useState(() => load('kx_favs', []));
+  const [toast, setToast] = useState('');
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const snap = await getDocs(collection(db, 'products'));
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.type === 'affiliate' && p.active !== false);
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      setProducts(list); setError('');
+    } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }
+    setLoading(false);
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  useEffect(() => localStorage.setItem('kx_cart', JSON.stringify(cart)), [cart]);
+  useEffect(() => localStorage.setItem('kx_favs', JSON.stringify(favs)), [favs]);
+  const say = (m) => { setToast(m); setTimeout(() => setToast(''), 2200); };
+
+  const toggleCart = (id) => setCart((c) => { const has = c.includes(id); say(has ? 'اتشالت من السلة' : 'اتضافت للسلة'); return has ? c.filter((x) => x !== id) : [...c, id]; });
+  const toggleFav = (id) => setFavs((f) => { const has = f.includes(id); say(has ? 'اتشالت من المفضلة' : 'اتضافت للمفضلة'); return has ? f.filter((x) => x !== id) : [...f, id]; });
+
+  return (
+    <Ctx.Provider value={{ products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>
+      {children}
+      {toast && <div className="toast">{toast}</div>}
+    </Ctx.Provider>
+  );
+}
