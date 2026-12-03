@@ -39,5 +39,5 @@ export const ADMIN_EMAIL = 'ezz78356@gmail.com';
 
 export const TIKTOK_URL = 'https://www.tiktok.com/@labeas0';
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597272956102';
-// WhatsApp group invite link. Temporarily points to the owner's WhatsApp chat until the group invite link is available.
-export const WHATSAPP_GROUP_URL = 'https://wa.me/201044960460';
+// WhatsApp group invite link (footer entry). Leave empty to hide the entry.
+export const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/FTIMFcC9QB2BQVNKlr1IXk?s=cl&p=a&iam=2';
