@@ -6,27 +6,37 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && request.auth.token.email == 'ezz78356@gmail.com';
     }
-    function counterOnly(keys) {
+    // create: only counter keys, every key present must start at exactly 1
+    function newKeysOnly(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+    function isOne(k) {
+      return !request.resource.data.keys().hasAny([k]) || request.resource.data[k] == 1;
+    }
+    // update: only counter keys may change, each by exactly +1
+    function changedOnly(keys) {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+    function bump1(k) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny([k])
+        || request.resource.data[k] == resource.data.get(k, 0) + 1;
     }
     // Public store: anyone reads products, only the verified admin email writes them.
     match /products/{id} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
-    // Visit counters: visitors can only bump visits/views/clicks, never read or delete.
-    // (Anonymous increments are how counting works without a server; totals can in
-    // theory be inflated by a determined stranger.)
+    // Visit counters: visitors can only bump visits/views/clicks by 1, never read or delete.
     match /daily/{id} {
       allow read: if isAdmin();
-      allow create: if counterOnly(['visits', 'views', 'clicks']);
-      allow update: if counterOnly(['visits', 'views', 'clicks']);
+      allow create: if newKeysOnly(['visits', 'views', 'clicks']) && isOne('visits') && isOne('views') && isOne('clicks');
+      allow update: if changedOnly(['visits', 'views', 'clicks']) && bump1('visits') && bump1('views') && bump1('clicks');
       allow delete: if false;
     }
     match /productStats/{id} {
       allow read: if isAdmin();
-      allow create: if counterOnly(['views', 'clicks']);
-      allow update: if counterOnly(['views', 'clicks']);
+      allow create: if newKeysOnly(['views', 'clicks']) && isOne('views') && isOne('clicks');
+      allow update: if changedOnly(['views', 'clicks']) && bump1('views') && bump1('clicks');
       allow delete: if false;
     }
     // Manual platform numbers: private, admin only.
