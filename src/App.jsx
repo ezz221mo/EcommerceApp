@@ -1,7 +1,7 @@
 import { Routes, Route, Link, NavLink, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useStore } from './store.jsx';
-import { BRAND, PHONE_DISPLAY, PHONE_INTL, TIKTOK_URL, FACEBOOK_URL } from './config.js';
+import { BRAND, PHONE_DISPLAY, PHONE_INTL, TIKTOK_URL, FACEBOOK_URL, WHATSAPP_GROUP_URL } from './config.js';
 import Home from './pages/Home.jsx';
 import Products from './pages/Products.jsx';
 import ProductDetail from './pages/ProductDetail.jsx';
@@ -43,10 +43,11 @@ function Footer() {
         </div>
         <div>
           <h4>تواصل معنا</h4>
-          <a href={`tel:+${PHONE_INTL}`} dir="ltr">{PHONE_DISPLAY}</a>
+          <a href={`tel:+${PHONE_INTL}`}><bdi dir="ltr">{PHONE_DISPLAY}</bdi></a>
           <a href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer">واتساب</a>
+          {WHATSAPP_GROUP_URL && <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer">جروبنا على واتساب (للتحديثات والمتابعة)</a>}
           <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">فيسبوك</a>
-          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك <bdi dir="ltr">@labeas0</bdi></a>
+          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك</a>
         </div>
       </div>
       <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. بنكسب عمولة صغيرة من المتاجر لما تشتري من خلال روابطنا، من غير أي زيادة عليك.</div>

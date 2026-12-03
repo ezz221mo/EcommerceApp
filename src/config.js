@@ -39,3 +39,5 @@ export const ADMIN_EMAIL = 'ezz78356@gmail.com';
 
 export const TIKTOK_URL = 'https://www.tiktok.com/@labeas0';
 export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597272956102';
+// WhatsApp group invite link. Leave empty until set: the footer entry stays hidden while it is empty.
+export const WHATSAPP_GROUP_URL = '';
