@@ -15,10 +15,10 @@ function Header() {
   return (
     <header className="nav">
       <div className="wrap nav-in">
-        <Link to="/" className="brand"><img src="/logo.png" alt="" width="40" height="40" /><span>{BRAND}</span></Link>
+        <Link to="/" className="brand"><img src="/logo.png" alt="" width="44" height="44" /><span>{BRAND}</span></Link>
         <nav className="links">
           <NavLink to="/products">المنتجات</NavLink>
-          <NavLink to="/about">عن ستايلجي</NavLink>
+          <NavLink to="/about">عن لبّيس</NavLink>
         </nav>
         <div className="icons">
           <NavLink to="/favorites" aria-label="المفضلة" className="ib">♡{favs.length > 0 && <b>{favs.length}</b>}</NavLink>
@@ -38,7 +38,7 @@ function Footer() {
         </div>
         <div>
           <h4>روابط</h4>
-          <Link to="/products">المنتجات</Link><Link to="/favorites">المفضلة</Link><Link to="/cart">السلة</Link><Link to="/about">عن ستايلجي</Link>
+          <Link to="/products">المنتجات</Link><Link to="/favorites">المفضلة</Link><Link to="/cart">السلة</Link><Link to="/about">عن لبّيس</Link>
         </div>
         <div>
           <h4>تواصل معنا</h4>

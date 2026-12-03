@@ -1,4 +1,4 @@
-export const BRAND = 'ستايلجي';
+export const BRAND = 'لبّيس';
 export const PHONE_DISPLAY = '01044960460';
 export const PHONE_INTL = '201044960460';
 export const CATEGORIES = [

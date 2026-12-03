@@ -1,4 +1,4 @@
-# DESIGN.md - ستايلجي (Styleji)
+# DESIGN.md - لبّيس (Lebbis)
 Mood: warm editorial fashion, calm and trustworthy, Arabic-first RTL.
 Colors: ink #0F1B2D (text, header, footer), sand #F6EFE6 (page), paper #FFFFFF (cards), copper #C8643B (primary action), gold #E3B04B (badges), muted #6B7280.
 Type: Cairo 400/600/800/900. Headings 800, body 400. Large generous line-height 1.7.
