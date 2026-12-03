@@ -46,7 +46,7 @@ function Footer() {
           <a href={`tel:+${PHONE_INTL}`} dir="ltr">{PHONE_DISPLAY}</a>
           <a href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer">واتساب</a>
           <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">فيسبوك</a>
-          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك @labeas0</a>
+          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك <bdi dir="ltr">@labeas0</bdi></a>
         </div>
       </div>
       <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. بنكسب عمولة صغيرة من المتاجر لما تشتري من خلال روابطنا، من غير أي زيادة عليك.</div>
