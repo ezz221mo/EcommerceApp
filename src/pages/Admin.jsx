@@ -5,8 +5,9 @@ import { collection, getDocs, doc, addDoc, updateDoc, deleteDoc } from 'firebase
 import { auth, db } from '../firebase.js';
 import { CATEGORIES, STORES, money, catLabel, ADMIN_EMAIL } from '../config.js';
 import { useStore } from '../store.jsx';
+import { linesToSpecs, specsToLines, linesOf } from '../lib.js';
 
-const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', images: '', videos: '', description: '', sizes: '', colors: '', active: true };
+const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', images: '', videos: '', description: '', sizes: '', colors: '', highlights: '', specs: '', active: true };
 
 function Login() {
   const [mode, setMode] = useState('login');
@@ -67,7 +68,7 @@ function Dashboard() {
     if (!/^https?:\/\//i.test(form.image)) return flash('رابط الصورة لازم يبدأ بـ https://');
     setBusy(true);
     const urls = (v) => (Array.isArray(v) ? v.join('\n') : String(v || '')).split(/\r?\n/).map((x) => x.trim()).filter((x) => /^https?:\/\//i.test(x));
-    const data = { ...form, images: urls(form.images), videos: urls(form.videos), type: 'affiliate', price: Number(form.price), oldPrice: form.oldPrice ? Number(form.oldPrice) : 0, updatedAt: Date.now() };
+    const data = { ...form, images: urls(form.images), videos: urls(form.videos), highlights: linesOf(form.highlights), specs: linesToSpecs(form.specs), type: 'affiliate', price: Number(form.price), oldPrice: form.oldPrice ? Number(form.oldPrice) : 0, updatedAt: Date.now() };
     try {
       if (editId) await updateDoc(doc(db, 'products', editId), data);
       else await addDoc(collection(db, 'products'), { ...data, createdAt: Date.now() });
@@ -75,7 +76,7 @@ function Dashboard() {
     } catch { flash('فشل الحفظ. تأكد إنك أدمن.'); }
     setBusy(false);
   };
-  const edit = (p) => { setEditId(p.id); setForm({ ...EMPTY, ...p, images: (p.images || []).join('\n'), videos: (p.videos || []).join('\n') }); window.scrollTo(0, 0); };
+  const edit = (p) => { setEditId(p.id); setForm({ ...EMPTY, ...p, images: (p.images || []).join('\n'), videos: (p.videos || []).join('\n'), highlights: linesOf(p.highlights).join('\n'), specs: specsToLines(p) }); window.scrollTo(0, 0); };
   const del = async (p) => { if (!confirm(`مسح "${p.title}"؟`)) return; await deleteDoc(doc(db, 'products', p.id)); await load(); refresh(); };
   const wipeLegacy = async () => {
     if (!confirm(`هيمسح ${legacy} منتج قديم من المتجر القديم نهائيا. متأكد؟`)) return;
@@ -112,7 +113,9 @@ function Dashboard() {
         </div>
         <p className="note">منصات (تاجر، جاميكا، نادي الملوك، جمال، ضمان): الزرار بيفتح فورم طلب والطلب بيوصلك تيليجرام. باقي المنصات بيفتح رابط الأفلييت.</p>
         <label>كود الخصم (اختياري)<input dir="ltr" value={form.couponCode} onChange={set('couponCode')} /></label>
-        <label>الوصف<textarea rows="3" value={form.description} onChange={set('description')} /></label>
+        <label>نبذة قصيرة (سطرين تقريباً)<textarea rows="2" value={form.description} onChange={set('description')} /></label>
+        <label>المميزات (كل ميزة في سطر)<textarea rows="4" value={form.highlights} onChange={set('highlights')} placeholder={'قطن 100%\nقصة أوفرسايز'} /></label>
+        <label>المواصفات (كل سطر: الاسم: القيمة)<textarea rows="4" value={form.specs} onChange={set('specs')} placeholder={'الخامة: قطن 100%\nالموديل: S23M011'} /></label>
         <label className="chk"><input type="checkbox" checked={form.active !== false} onChange={set('active')} /> ظاهر في المتجر</label>
         <div className="row"><button className="btn" disabled={busy}>{editId ? 'حفظ التعديل' : 'إضافة'}</button>{editId && <button type="button" className="btn ghost" onClick={() => { setEditId(null); setForm(EMPTY); }}>إلغاء</button>}</div>
       </form>

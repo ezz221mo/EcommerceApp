@@ -3,34 +3,72 @@ import { Link } from 'react-router-dom';
 import { useStore } from './store.jsx';
 import { money, catLabel } from './config.js';
 
-export const discount = (p) => (p.oldPrice && p.price && p.oldPrice > p.price ? Math.round((1 - p.price / p.oldPrice) * 100) : 0);
+import { discountOf } from './lib.js';
+import { IHeart, IBag, ICheck, IWhatsapp, IUsers, IChevron } from './icons.jsx';
+import { WHATSAPP_GROUP_URL, PHONE_INTL } from './config.js';
+export const discount = discountOf;
 
 export function ProductCard({ p }) {
   const { favs, toggleFav, cart, toggleCart, buy } = useStore();
-  const d = discount(p);
+  const d = discount(p); const fav = favs.includes(p.id); const inCart = cart.includes(p.id);
   return (
     <article className="card">
       <Link to={`/products/${p.id}`} className="imgw">
         <img src={p.image} alt={p.title} loading="lazy" />
-        {d > 0 && <span className="badge">-{d}%</span>}
+        {d > 0 && <span className="badge">خصم {d}%</span>}
       </Link>
-      <button className={`fav ${favs.includes(p.id) ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label="مفضلة">{favs.includes(p.id) ? '♥' : '♡'}</button>
+      <button className={`fav ${fav ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label={fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}><IHeart on={fav} /></button>
       <div className="cb">
         <span className="cat">{catLabel(p.category)}</span>
         <Link to={`/products/${p.id}`}><h3>{p.title}</h3></Link>
         <div className="price"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}</div>
-        <div className="row">
-          <button className="btn sm" onClick={() => buy(p)}>اطلب الآن</button>
-          <button className={`btn sm ghost ${cart.includes(p.id) ? 'on' : ''}`} onClick={() => toggleCart(p.id)} aria-label="السلة">{cart.includes(p.id) ? '✓' : '+'} 🛍</button>
+        <div className="acts">
+          <button className="btn sm grow" onClick={() => buy(p)}>اطلب الآن</button>
+          <button className={`sq ${inCart ? 'on' : ''}`} onClick={() => toggleCart(p.id)} aria-label={inCart ? 'شيل من السلة' : 'أضف للسلة'}>{inCart ? <ICheck /> : <IBag />}</button>
         </div>
       </div>
     </article>
   );
 }
-export function Grid({ list }) {
-  return <div className="grid">{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
+export function Grid({ list, cols }) {
+  return <div className={`grid ${cols === 3 ? 'g3' : ''}`}>{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
 }
 export function Loading() { return <div className="wrap empty">جاري التحميل...</div>; }
+
+export const STEPS = [
+  ['اختار اللي عجبك', 'افتح المنتج وشوف الصور والمقاسات والألوان والمواصفات كلها قبل ما تقرر.'],
+  ['دوس "اطلب الآن"', 'لو المنتج من نون أو جوميا بتتحول لصفحته في المتجر. لو من تاجر أو جاميكا بتكتب بياناتك في فورم قصير: الاسم والتليفون والمحافظة والعنوان.'],
+  ['حد بيكلمك يأكد', 'بنتصل بيك على التليفون نأكد المقاس واللون والعنوان قبل أي حاجة.'],
+  ['الطلب يوصلك', 'الشحن لحد بابك والدفع عند الاستلام، وبتفتح الطلب وتتأكد منه قبل ما تدفع.'],
+];
+export function Steps() {
+  return (
+    <div className="steps">
+      {STEPS.map(([t, d], i) => (
+        <div key={t} className="step"><span className="sn">{i + 1}</span><h3>{t}</h3><p>{d}</p></div>
+      ))}
+    </div>
+  );
+}
+export function GroupCard() {
+  return (
+    <div className="gcard">
+      <div className="gi"><IUsers /></div>
+      <div className="gt"><h3>انضم لجروب لبّيس على واتساب</h3><p>للتحديثات والمتابعة: العروض الجديدة، المنتجات اللي نزلت، وأي تعليمات تخص طلبك.</p></div>
+      {WHATSAPP_GROUP_URL ? <a className="btn wa" href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer"><IWhatsapp /> انضم للجروب</a>
+        : <a className="btn wa" href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer"><IWhatsapp /> كلمنا على واتساب</a>}
+    </div>
+  );
+}
+export function Faq({ items }) {
+  return (
+    <div className="faq">
+      {items.map(([q, a]) => (
+        <details key={q}><summary>{q}<IChevron /></summary><p>{a}</p></details>
+      ))}
+    </div>
+  );
+}
 
 const lines = (v) => (Array.isArray(v) ? v : String(v || '').split(/\r?\n/)).map((x) => String(x).trim()).filter((x) => /^https?:\/\//i.test(x));
 export function mediaOf(p) {

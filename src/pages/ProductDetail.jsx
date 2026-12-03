@@ -1,9 +1,18 @@
 import { useParams, Link } from 'react-router-dom';
 import { useStore } from '../store.jsx';
-import { Loading, Gallery } from '../components.jsx';
+import { Loading, Gallery, Grid, discount } from '../components.jsx';
 import { money, catLabel, platformOf, PHONE_INTL } from '../config.js';
+import { splitList, linesOf, specsOf, sizeSort, swatch } from '../lib.js';
+import { ICheck, IHeart, IBag, IRuler, IPalette, IList, ISpark, IBox, IPhone, ITruck, IWhatsapp, IShield, ITag } from '../icons.jsx';
 
-const list = (v) => String(v || '').split(/[,،]/).map((x) => x.trim()).filter(Boolean);
+function Block({ icon: I, title, children, cls = '' }) {
+  return (
+    <section className={`blk ${cls}`}>
+      <h2><span className="bi"><I /></span>{title}</h2>
+      {children}
+    </section>
+  );
+}
 
 export default function ProductDetail() {
   const { id } = useParams();
@@ -11,26 +20,76 @@ export default function ProductDetail() {
   if (loading) return <Loading />;
   const p = products.find((x) => x.id === id);
   if (!p) return <div className="wrap empty"><h2>المنتج مش موجود</h2><Link className="btn" to="/products">رجوع للمنتجات</Link></div>;
-  const sizes = list(p.sizes); const colors = list(p.colors);
+  const d = discount(p);
+  const sizes = splitList(p.sizes).sort(sizeSort); const colors = splitList(p.colors);
+  const highlights = linesOf(p.highlights); const specs = specsOf(p);
+  const form = platformOf(p.store).mode === 'form';
+  const fav = favs.includes(p.id); const inCart = cart.includes(p.id);
+  const related = products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
   const copy = () => { navigator.clipboard?.writeText(p.couponCode); say('اتنسخ الكوبون'); };
+  const order = form
+    ? [['اضغط "اطلب الآن"', 'هيفتحلك فورم قصير.'], ['اكتب بياناتك', 'الاسم، رقم التليفون، المحافظة والعنوان، واختار المقاس واللون.'], ['استنى مكالمتنا', 'بنتصل بيك نأكد الطلب، وبعدها بيتشحن لحد بابك وتدفع عند الاستلام.']]
+    : [['اضغط "اطلب الآن"', 'هتتحول لصفحة المنتج في المتجر الأصلي.'], ['اختار المقاس واللون', 'من صفحة المتجر وكمّل الطلب هناك بنفس السعر.'], ['الدفع والتوصيل', 'بيتم من المتجر نفسه حسب الطرق المتاحة عنده.']];
   return (
-    <div className="wrap sec detail">
-      <Gallery key={p.id} p={p} />
-      <div className="dinfo">
-        <span className="cat">{catLabel(p.category)}</span>
-        <h1>{p.title}</h1>
-        <div className="price big"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}</div>
-        {sizes.length > 0 && <p className="opt"><b>المقاسات:</b> {sizes.join(' · ')}</p>}
-        {colors.length > 0 && <p className="opt"><b>الألوان:</b> {colors.join(' · ')}</p>}
-        {p.description && <p className="desc">{p.description}</p>}
-        {p.couponCode && <div className="coupon"><span>كوبون خصم:</span><code>{p.couponCode}</code><button onClick={copy}>نسخ</button></div>}
-        <div className="row"><button className="btn lg" onClick={() => buy(p)}>اطلب الآن</button>
-          {platformOf(p.store).mode === 'form' && <a className="btn wa" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent('عايز أطلب: ' + p.title)}`}>واتساب</a>}</div>
-        <div className="row">
-          <button className={`btn ghost ${cart.includes(p.id) ? 'on' : ''}`} onClick={() => toggleCart(p.id)}>{cart.includes(p.id) ? 'في السلة ✓' : 'أضف للسلة'}</button>
-          <button className={`btn ghost ${favs.includes(p.id) ? 'on' : ''}`} onClick={() => toggleFav(p.id)}>{favs.includes(p.id) ? '♥ في المفضلة' : '♡ أضف للمفضلة'}</button>
+    <div className="wrap sec pd">
+      <nav className="crumbs" aria-label="مسار الصفحة"><Link to="/">الرئيسية</Link><span>/</span><Link to={`/products?cat=${p.category}`}>{catLabel(p.category)}</Link><span>/</span><em>{p.title}</em></nav>
+      <div className="detail">
+        <Gallery key={p.id} p={p} />
+        <div className="dinfo">
+          <span className="cat">{catLabel(p.category)}</span>
+          <h1>{p.title}</h1>
+          <div className="pbox">
+            <div className="price big"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}</div>
+            {d > 0 && <span className="save">وفّر {money(p.oldPrice - p.price)} ({d}%)</span>}
+          </div>
+          {p.description && <p className="intro">{p.description}</p>}
+          {sizes.length > 0 && (
+            <div className="opt-row"><h4><IRuler /> المقاسات المتاحة</h4><div className="chips">{sizes.map((s) => <span key={s} className="ch sz">{s}</span>)}</div></div>
+          )}
+          {colors.length > 0 && (
+            <div className="opt-row"><h4><IPalette /> الألوان المتاحة</h4><div className="chips">{colors.map((c) => <span key={c} className="ch"><i style={{ background: swatch(c) }} />{c}</span>)}</div></div>
+          )}
+          {p.couponCode && <div className="coupon"><span>كوبون خصم:</span><code>{p.couponCode}</code><button onClick={copy}>نسخ</button></div>}
+          <div className="buy-row">
+            <button className="btn lg grow" onClick={() => buy(p)}>اطلب الآن</button>
+            <button className={`sq lg ${inCart ? 'on' : ''}`} onClick={() => toggleCart(p.id)} aria-label={inCart ? 'شيل من السلة' : 'أضف للسلة'}>{inCart ? <ICheck /> : <IBag />}</button>
+            <button className={`sq lg ${fav ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label={fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}><IHeart on={fav} /></button>
+          </div>
+          {form && <a className="wa-link" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent('عايز أطلب: ' + p.title)}`}><IWhatsapp /> أو اطلب من واتساب</a>}
+          <ul className="perks">
+            <li><ITruck />{form ? 'الدفع عند الاستلام' : 'الدفع والشحن من المتجر'}</li>
+            <li><IPhone />تأكيد الطلب بالتليفون</li>
+            <li><IShield />نفس سعر المتجر بدون زيادة</li>
+          </ul>
         </div>
-        <p className="note">الشراء بيتم من موقع المتجر الأصلي. السعر والتوفر ممكن يتغيروا هناك.</p>
+      </div>
+
+      <div className="blocks">
+        {highlights.length > 0 && (
+          <Block icon={ISpark} title="المميزات">
+            <ul className="hl">{highlights.map((h) => <li key={h}><ICheck />{h}</li>)}</ul>
+          </Block>
+        )}
+        {specs.length > 0 && (
+          <Block icon={IList} title="المواصفات">
+            <dl className="specs">{specs.map((s) => <div key={s.k}><dt>{s.k}</dt><dd>{s.v}</dd></div>)}</dl>
+          </Block>
+        )}
+        <Block icon={IBox} title="إزاي تطلب المنتج ده؟" cls="ordr">
+          <ol className="ord">{order.map(([t, x], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><p>{x}</p></div></li>)}</ol>
+        </Block>
+        <Block icon={ITag} title="ملاحظات" cls="notes">
+          <p>السعر والتوفر بيتحدثوا عند المتجر ساعات. ألوان المنتج ممكن تختلف شوية حسب شاشتك. لو محتاج أي مساعدة كلمنا على <a href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer">واتساب</a>.</p>
+        </Block>
+      </div>
+
+      {related.length > 0 && (
+        <section className="rel"><h2>منتجات تانية في {catLabel(p.category)}</h2><Grid list={related} /></section>
+      )}
+
+      <div className="stick">
+        <div><small>السعر</small><b>{money(p.price)}</b></div>
+        <button className="btn grow" onClick={() => buy(p)}>اطلب الآن</button>
       </div>
     </div>
   );

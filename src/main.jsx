@@ -3,6 +3,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { StoreProvider } from './store.jsx';
 import './index.css';
+import './redesign.css';
 createRoot(document.getElementById('root')).render(
   <BrowserRouter><StoreProvider><App /></StoreProvider></BrowserRouter>
 );
