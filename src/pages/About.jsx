@@ -52,7 +52,7 @@ export default function About() {
 
       <section className="wrap sec">
         <h2>المنصات اللي بنشتغل معاها</h2>
-        <p className="lead">دلوقتي بنشتغل مع تاجر ونون، وبنختار منتجاتنا من برامج العمولة بتاعتهم. كل منتج بيتباع ويتشحن من المتجر أو المنصة نفسها. ومنصات تانية هنضيفها أول ما نشترك فيها.</p>
+        <p className="lead">دلوقتي بنشتغل مع تاجر ونون وجوميا وباي إيجيبت، وبنختار منتجاتنا من برامج العمولة بتاعتهم. كل منتج بيتباع ويتشحن من المتجر أو المنصة نفسها. ومنصات تانية هنضيفها أول ما نشترك فيها.</p>
         <div className="plats">
           {plats.map((p) => <div key={p.id} className="plat"><span className="pi">{p.mode === 'form' ? <IBox /> : <IStore />}</span><b>{p.label}</b><small>{KIND[p.id]}</small></div>)}
         </div>

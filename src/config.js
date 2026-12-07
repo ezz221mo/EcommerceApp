@@ -21,7 +21,7 @@ export const PLATFORMS = [
   { id: 'noon', label: 'نون', mode: 'link' },
   { id: 'jumia', label: 'جوميا', mode: 'link' },
   { id: 'aliexpress', label: 'علي إكسبريس', mode: 'link' },
-  { id: 'buyegypt', label: 'Buy Egypt', mode: 'link' },
+  { id: 'buyegypt', label: 'باي إيجيبت', mode: 'link' },
   { id: 'taager', label: 'تاجر', mode: 'form', fields: { phone2: 'recommended', city: 'optional' } },
   { id: 'jamaykaa', label: 'جاميكا', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
   { id: 'kingsaff', label: 'نادي الملوك', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
