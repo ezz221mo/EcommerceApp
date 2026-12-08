@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
-import { platformOf } from './config.js';
+import { money, platformOf, PHONE_INTL } from './config.js';
 import { track, trackVisit } from './track.js';
 
 const Ctx = createContext(null);
@@ -35,7 +35,17 @@ export function StoreProvider({ children }) {
   const toggleCart = (id) => setCart((c) => { const has = c.includes(id); say(has ? 'اتشالت من السلة' : 'اتضافت للسلة'); return has ? c.filter((x) => x !== id) : [...c, id]; });
   const toggleFav = (id) => setFavs((f) => { const has = f.includes(id); say(has ? 'اتشالت من المفضلة' : 'اتضافت للمفضلة'); return has ? f.filter((x) => x !== id) : [...f, id]; });
 
-  const buy = (p) => { track('clicks', p.id); if (platformOf(p.store).mode === 'form') setOrderFor(p); else window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer'); };
+  const buy = (p) => {
+    track('clicks', p.id);
+    const plat = platformOf(p.store);
+    if (plat.mode === 'form') { setOrderFor(p); return; }
+    if (plat.mode === 'whatsapp') {
+      const msg = `عايز أطلب: ${p.title}\nالسعر: ${money(p.price)}\nالمنصة: ${plat.label}`;
+      window.open(`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <Ctx.Provider value={{ buy, orderFor, setOrderFor, products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>
