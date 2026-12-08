@@ -34,11 +34,14 @@ export default function ProductDetail() {
   const d = discount(p);
   const sizes = splitList(p.sizes).sort(sizeSort); const colors = splitList(p.colors);
   const highlights = linesOf(p.highlights); const specs = specsOf(p);
-  const form = platformOf(p.store).mode === 'form';
+  const mode = platformOf(p.store).mode;
+  const form = mode === 'form';
   const fav = favs.includes(p.id); const inCart = cart.includes(p.id);
   const related = products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
   const copy = () => { navigator.clipboard?.writeText(p.couponCode); say('اتنسخ الكوبون'); };
-  const order = form
+  const order = mode === 'whatsapp'
+    ? [['اضغط "اطلب الآن"', 'هيفتحلك واتساب برسالة فيها اسم المنتج وسعره.'], ['ابعت الرسالة', 'دوس إرسال، وإحنا بنرد عليك نأكد المقاس واللون والعنوان.'], ['الدفع والتوصيل', 'بنتفق معاك على التفاصيل، والدفع عند الاستلام.']]
+    : form
     ? [['اضغط "اطلب الآن"', 'هيفتحلك فورم قصير.'], ['اكتب بياناتك', 'الاسم، رقم التليفون، المحافظة والعنوان، واختار المقاس واللون.'], ['استنى مكالمتنا', 'بنتصل بيك نأكد الطلب، وبعدها بيتشحن لحد بابك وتدفع عند الاستلام.']]
     : [['اضغط "اطلب الآن"', 'هتتحول لصفحة المنتج في المتجر الأصلي.'], ['اختار المقاس واللون', 'من صفحة المتجر وكمّل طلبك هناك.'], ['الدفع والتوصيل', 'بيتم من المتجر نفسه حسب الطرق المتاحة عنده.']];
   return (
