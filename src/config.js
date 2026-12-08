@@ -27,6 +27,14 @@ export const PLATFORMS = [
   { id: 'kingsaff', label: 'نادي الملوك', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
   { id: 'jammal', label: 'جمال', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
   { id: 'deamen', label: 'ضمان', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
+  { id: 'profaffiliate', label: 'بروف أفلييت', mode: 'link' },
+  { id: 'easyorders', label: 'إيزي أوردرز', mode: 'link' },
+  { id: 'angazny', label: 'أنجزني', mode: 'link' },
+  { id: 'jforce', label: 'جوميا جيفورس', mode: 'link' },
+  { id: 'safka', label: 'صفقة', mode: 'link' },
+  { id: 'timehand', label: 'Time Hand', mode: 'link' },
+  { id: 'afelta', label: 'أفيلتا', mode: 'link' },
+  { id: 'b3lii', label: 'B3lii', mode: 'whatsapp' },
   { id: 'other', label: 'أخرى', mode: 'link' },
 ];
 export const platformOf = (label) => PLATFORMS.find((p) => p.label === label) || { mode: 'link' };
