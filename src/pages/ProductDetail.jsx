@@ -18,7 +18,7 @@ function Block({ icon: I, title, children, cls = '' }) {
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { products, loading, favs, toggleFav, cart, toggleCart, say, buy } = useStore();
+  const { products, loading, favs, toggleFav, cart, toggleCart, say, buy, buyWa } = useStore();
   useEffect(() => {
     try {
       const k = 'lb_pv_' + id;
@@ -35,11 +35,13 @@ export default function ProductDetail() {
   const sizes = splitList(p.sizes).sort(sizeSort); const colors = splitList(p.colors);
   const highlights = linesOf(p.highlights); const specs = specsOf(p);
   const mode = platformOf(p.store).mode;
-  const form = mode === 'form';
+  const form = mode === 'form' || mode === 'both';
+  const both = mode === 'both';
+  const waOnly = mode === 'whatsapp';
   const fav = favs.includes(p.id); const inCart = cart.includes(p.id);
   const related = products.filter((x) => x.id !== p.id && x.category === p.category).slice(0, 4);
   const copy = () => { navigator.clipboard?.writeText(p.couponCode); say('اتنسخ الكوبون'); };
-  const order = mode === 'whatsapp'
+  const order = waOnly
     ? [['اضغط "اطلب الآن"', 'هيفتحلك واتساب برسالة فيها اسم المنتج وسعره.'], ['ابعت الرسالة', 'دوس إرسال، وإحنا بنرد عليك نأكد المقاس واللون والعنوان.'], ['الدفع والتوصيل', 'بنتفق معاك على التفاصيل، والدفع عند الاستلام.']]
     : form
     ? [['اضغط "اطلب الآن"', 'هيفتحلك فورم قصير.'], ['اكتب بياناتك', 'الاسم، رقم التليفون، المحافظة والعنوان، واختار المقاس واللون.'], ['استنى مكالمتنا', 'بنتصل بيك نأكد الطلب، وبعدها بيتشحن لحد بابك وتدفع عند الاستلام.']]
@@ -65,11 +67,12 @@ export default function ProductDetail() {
           )}
           {p.couponCode && <div className="coupon"><span>كوبون خصم:</span><code>{p.couponCode}</code><button onClick={copy}>نسخ</button></div>}
           <div className="buy-row">
-            <button className="btn lg grow" onClick={() => buy(p)}>اطلب الآن</button>
+            <button className="btn lg grow" onClick={() => buy(p)}>{waOnly ? 'اطلب من واتساب' : 'اطلب الآن'}</button>
+            {both && <button className="btn lg wa" onClick={() => buyWa(p)}><IWhatsapp /> واتساب</button>}
             <button className={`sq lg ${inCart ? 'on' : ''}`} onClick={() => toggleCart(p.id)} aria-label={inCart ? 'شيل من السلة' : 'أضف للسلة'}>{inCart ? <ICheck /> : <IBag />}</button>
             <button className={`sq lg ${fav ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label={fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}><IHeart on={fav} /></button>
           </div>
-          {form && <a className="wa-link" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent('عايز أطلب: ' + p.title)}`}><IWhatsapp /> أو اطلب من واتساب</a>}
+          {(form || both) && <a className="wa-link" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent('عايز أطلب: ' + p.title)}`}><IWhatsapp /> أو اطلب من واتساب</a>}
           <ul className="perks">
             <li><ITruck />{form ? 'الدفع عند الاستلام' : 'الدفع والشحن من المتجر'}</li>
             <li><IPhone />تأكيد الطلب بالتليفون</li>
