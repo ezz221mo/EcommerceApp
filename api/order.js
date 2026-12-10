@@ -62,8 +62,11 @@ export default async function handler(req, res) {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ chat_id: chat, text: buildMessage(order), disable_web_page_preview: true }),
     });
-    if (!r.ok) throw new Error('telegram ' + r.status);
-    return res.status(200).json({ ok: true });
+    const tg = await r.json().catch(() => null);
+    if (!r.ok || !tg || tg.ok !== true) {
+      return res.status(502).json({ ok: false, error: 'تعذر إرسال الطلب، جرب تاني أو كلمنا على واتساب.', tg_status: r.status, tg_error: tg && tg.description ? tg.description : null });
+    }
+    return res.status(200).json({ ok: true, tg_message_id: tg.result && tg.result.message_id, tg_chat: tg.result && tg.result.chat ? tg.result.chat.id : null });
   } catch {
     return res.status(502).json({ ok: false, error: 'تعذر إرسال الطلب، جرب تاني أو كلمنا على واتساب.' });
   }
