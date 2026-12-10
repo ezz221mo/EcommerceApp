@@ -64,9 +64,10 @@ export default async function handler(req, res) {
     });
     const tg = await r.json().catch(() => null);
     if (!r.ok || !tg || tg.ok !== true) {
-      return res.status(502).json({ ok: false, error: 'تعذر إرسال الطلب، جرب تاني أو كلمنا على واتساب.', tg_status: r.status, tg_error: tg && tg.description ? tg.description : null });
+      console.error('telegram send failed', r.status, tg && tg.description);
+      return res.status(502).json({ ok: false, error: 'تعذر إرسال الطلب، جرب تاني أو كلمنا على واتساب.' });
     }
-    return res.status(200).json({ ok: true, tg_message_id: tg.result && tg.result.message_id, tg_chat: tg.result && tg.result.chat ? tg.result.chat.id : null });
+    return res.status(200).json({ ok: true, tg_message_id: tg.result && tg.result.message_id });
   } catch {
     return res.status(502).json({ ok: false, error: 'تعذر إرسال الطلب، جرب تاني أو كلمنا على واتساب.' });
   }
