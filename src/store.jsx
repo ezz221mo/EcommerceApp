@@ -35,20 +35,25 @@ export function StoreProvider({ children }) {
   const toggleCart = (id) => setCart((c) => { const has = c.includes(id); say(has ? 'اتشالت من السلة' : 'اتضافت للسلة'); return has ? c.filter((x) => x !== id) : [...c, id]; });
   const toggleFav = (id) => setFavs((f) => { const has = f.includes(id); say(has ? 'اتشالت من المفضلة' : 'اتضافت للمفضلة'); return has ? f.filter((x) => x !== id) : [...f, id]; });
 
+  const openWa = (p) => {
+    const plat = platformOf(p.store);
+    const msg = `عايز أطلب: ${p.title}\nالسعر: ${money(p.price)}\nالمنصة: ${plat.label}`;
+    window.open(`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+  };
+
   const buy = (p) => {
     track('clicks', p.id);
     const plat = platformOf(p.store);
-    if (plat.mode === 'form') { setOrderFor(p); return; }
-    if (plat.mode === 'whatsapp') {
-      const msg = `عايز أطلب: ${p.title}\nالسعر: ${money(p.price)}\nالمنصة: ${plat.label}`;
-      window.open(`https://wa.me/${PHONE_INTL}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
-      return;
-    }
+    if (plat.mode === 'form' || plat.mode === 'both') { setOrderFor(p); return; }
+    if (plat.mode === 'whatsapp') { openWa(p); return; }
     window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer');
   };
 
+  // WhatsApp button shown beside the form button on 'both' platforms.
+  const buyWa = (p) => { track('clicks', p.id); openWa(p); };
+
   return (
-    <Ctx.Provider value={{ buy, orderFor, setOrderFor, products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>
+    <Ctx.Provider value={{ buy, buyWa, orderFor, setOrderFor, products, loading, error, refresh, cart, favs, toggleCart, toggleFav, setCart, say }}>
       {children}
       {toast && <div className="toast">{toast}</div>}
     </Ctx.Provider>
