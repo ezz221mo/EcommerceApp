@@ -13,7 +13,10 @@ export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || '�
 export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')} ج.م` : '');
 
 // Platforms. mode 'link' = customer buys on the store site through the affiliate link.
-// mode 'form' = the affiliate (Ezz) enters the order into the platform dashboard, so we collect customer data here.
+// mode 'form' = the affiliate (Ezz) enters the order into the platform dashboard, so we collect customer data here
+//                and the order is posted to the store's Telegram bot.
+// mode 'both' = the form button plus a WhatsApp button beside it (Taager: the affiliate enters the order himself).
+// mode 'whatsapp' = the customer writes to us on WhatsApp with the product and price prefilled.
 // Required fields per platform were verified only partly (Taager asks name + phone and advises a second phone);
 // the rest are not public, so the same full set is used until someone with an account confirms.
 export const PLATFORMS = [
@@ -22,11 +25,12 @@ export const PLATFORMS = [
   { id: 'jumia', label: 'جوميا', mode: 'link' },
   { id: 'aliexpress', label: 'علي إكسبريس', mode: 'link' },
   { id: 'buyegypt', label: 'باي إيجيبت', mode: 'link' },
-  { id: 'taager', label: 'تاجر', mode: 'whatsapp' },
+  { id: 'taager', label: 'تاجر', mode: 'both', fields: { phone2: 'required' } },
   { id: 'jamaykaa', label: 'جاميكا', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
   { id: 'kingsaff', label: 'نادي الملوك', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
   { id: 'jammal', label: 'جمال', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
-  { id: 'deamen', label: 'ضمان', mode: 'form', fields: { phone2: 'optional', city: 'required' } },
+  { id: 'deamen', label: 'ضمان', mode: 'whatsapp' },
+  { id: 'pharmastore', label: 'فارما ستور', mode: 'whatsapp' },
   { id: 'profaffiliate', label: 'بروف أفلييت', mode: 'link' },
   { id: 'easyorders', label: 'إيزي أوردرز', mode: 'link' },
   { id: 'angazny', label: 'أنجزني', mode: 'link' },
