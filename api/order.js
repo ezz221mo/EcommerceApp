@@ -47,6 +47,19 @@ export function validate(b) {
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (req.method === 'GET') {
+    const t = process.env.TELEGRAM_BOT_TOKEN;
+    if (!t) return res.status(503).json({ ok: false, error: 'no token' });
+    try {
+      const base = process.env.TELEGRAM_API_BASE || 'https://api.telegram.org';
+      const r = await fetch(`${base}/bot${t}/getMe`);
+      const j = await r.json().catch(() => null);
+      const b = j && j.result ? j.result : null;
+      return res.status(200).json({ ok: !!b, username: b ? b.username : null, name: b ? b.first_name : null, id: b ? b.id : null });
+    } catch {
+      return res.status(502).json({ ok: false });
+    }
+  }
   if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'method' });
   let body = req.body;
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
