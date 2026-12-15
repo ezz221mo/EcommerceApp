@@ -38,3 +38,28 @@ export const introText = (txt) => {
   const kept = lines.filter((l) => /[\u0600-\u06FF]/.test(l) && !SPEC_LINE.test(l));
   return enTerms((kept.length ? kept : lines).join('\n'));
 };
+
+// بلوك المميزات وبلوك المواصفات بيعرضوا نفس السطور ساعات؛ بنسيب في المميزات اللي مش موجود في المواصفات.
+const plain = (s) => String(s || '').toLowerCase()
+  .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+  .replace(/×/g, 'x')
+  .replace(/[^a-z0-9\u0600-\u06FF]/g, '');
+const tokens = (s) => String(s || '').toLowerCase().replace(/×/g, 'x')
+  .split(/[^a-z0-9\u0600-\u06FF]+/).filter((t) => t.length >= 2);
+export const dedupeHighlights = (highlights, specs) => {
+  const vals = specs.map((s) => plain(enTerms(s.v))).filter((v) => v.length >= 4);
+  const sets = specs.map((s) => new Set(tokens(enTerms(s.v))));
+  return highlights.filter((h) => {
+    const n = plain(enTerms(h));
+    if (n.length < 4) return false;
+    if (vals.some((v) => n === v || n.includes(v) || v.includes(n))) return false;
+    const ht = tokens(enTerms(h));
+    if (!ht.length) return true;
+    const covered = sets.some((set) => {
+      if (!set.size) return false;
+      const hit = ht.filter((t) => set.has(t)).length;
+      return hit / ht.length >= 0.7;
+    });
+    return !covered;
+  });
+};

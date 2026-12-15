@@ -5,7 +5,7 @@ import { track } from '../track.js';
 import { Loading, Gallery, Grid, discount } from '../components.jsx';
 import { money, catLabel, platformOf, PHONE_INTL } from '../config.js';
 import { splitList, linesOf, specsOf, sizeSort, swatch } from '../lib.js';
-import { enTerms, enSpecKey, introText } from '../terms.js';
+import { enTerms, enSpecKey, introText, dedupeHighlights } from '../terms.js';
 import { ICheck, IHeart, IBag, IRuler, IPalette, IList, ISpark, IBox, IPhone, ITruck, IWhatsapp, IShield, ITag } from '../icons.jsx';
 
 function Block({ icon: I, title, children, cls = '' }) {
@@ -19,7 +19,7 @@ function Block({ icon: I, title, children, cls = '' }) {
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { products, loading, favs, toggleFav, cart, toggleCart, say, buy, buyWa } = useStore();
+  const { products, loading, error, refresh, favs, toggleFav, cart, toggleCart, say, buy, buyWa } = useStore();
   useEffect(() => {
     try {
       const k = 'lb_pv_' + id;
@@ -28,13 +28,21 @@ export default function ProductDetail() {
     } catch { /* ignore */ }
     track('views', id);
   }, [id]);
-  if (loading) return <Loading />;
-  
+  if (loading || (!products.length && !error)) return <Loading />;
+
   const p = products.find((x) => x.id === id);
+  if (!p && error) return (
+    <div className="wrap empty">
+      <h2>جاري التحميل…</h2>
+      <p>معرفناش نجيب بيانات المنتج. جرّب تحميل الصفحة تاني.</p>
+      <button className="btn" onClick={() => refresh()}>إعادة المحاولة</button>
+      <Link className="btn ghost" to="/products">رجوع للمنتجات</Link>
+    </div>
+  );
   if (!p) return <div className="wrap empty"><h2>المنتج مش موجود</h2><Link className="btn" to="/products">رجوع للمنتجات</Link></div>;
   const d = discount(p);
   const sizes = splitList(p.sizes).sort(sizeSort); const colors = splitList(p.colors);
-  const highlights = linesOf(p.highlights); const specs = specsOf(p);
+  const specs = specsOf(p); const highlights = dedupeHighlights(linesOf(p.highlights), specs);
   const mode = platformOf(p.store).mode;
   const form = mode === 'form' || mode === 'both';
   const both = mode === 'both';

@@ -18,14 +18,19 @@ export function StoreProvider({ children }) {
   const [orderFor, setOrderFor] = useState(null);
 
   const refresh = useCallback(async () => {
-    setLoading(true);
-    try {
-      const snap = await getDocs(collection(db, 'products'));
-      const list = snap.docs.map((d) => { const v = d.data(); return { id: d.id, ...v, image: assetUrl(v.image), images: (v.images || []).map(assetUrl) }; }).filter((p) => p.type === 'affiliate' && p.active !== false);
-      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      setProducts(list); setError('');
-    } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }
-    setLoading(false);
+    setLoading(true); setError('');
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const snap = await getDocs(collection(db, 'products'));
+        const list = snap.docs.map((d) => { const v = d.data(); return { id: d.id, ...v, image: assetUrl(v.image), images: (v.images || []).map(assetUrl) }; }).filter((p) => p.type === 'affiliate' && p.active !== false);
+        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        setProducts(list); setError(''); setLoading(false);
+        return;
+      } catch (e) {
+        if (attempt < 3) await new Promise((r) => setTimeout(r, 2000));
+      }
+    }
+    setError('تعذر تحميل المنتجات، حاول مرة تانية.'); setLoading(false);
   }, []);
   useEffect(() => { refresh(); trackVisit(); }, [refresh]);
   useEffect(() => { localStorage.setItem('kx_cart', JSON.stringify(cart)); }, [cart]);
