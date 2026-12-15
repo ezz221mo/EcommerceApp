@@ -63,7 +63,7 @@ function Footer() {
         </div>
       </div>
       <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. الأسعار والمواصفات من المورّد، وبنأكدها معاك بالتليفون قبل الطلب.
-        <div className="zodex">© {new Date().getFullYear()} Zodex. جميع الحقوق محفوظة</div>
+        <div className="zodex">© {new Date().getFullYear()} لاب زون. جميع الحقوق محفوظة</div>
       </div>
     </footer>
   );
