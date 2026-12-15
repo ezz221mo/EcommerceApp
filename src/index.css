@@ -1,4 +1,4 @@
-:root{--ink:#0F1B2D;--sand:#F6EFE6;--paper:#fff;--copper:#C8643B;--copper-d:#a94f2d;--gold:#E3B04B;--muted:#6B7280;--line:#e7dccd;--r:16px;--sh:0 8px 30px rgba(15,27,45,.08)}
+:root{--ink:#0B1220;--sand:#F2F6FA;--paper:#fff;--copper:#0E9FD8;--copper-d:#0b82b1;--gold:#FFC83D;--muted:#5B6675;--line:#dbe6ef;--r:16px;--sh:0 8px 30px rgba(11,18,32,.08)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
 body{font-family:'Cairo',system-ui,sans-serif;background:var(--sand);color:var(--ink);line-height:1.7;-webkit-font-smoothing:antialiased}
@@ -31,7 +31,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr);gap:20px}}@media(min-width:1000px){.grid{grid-template-columns:repeat(4,1fr)}}
 .card{position:relative;background:var(--paper);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;display:flex;flex-direction:column}
-.imgw{position:relative;aspect-ratio:4/5;background:#eee;display:block}.imgw img{width:100%;height:100%;object-fit:cover}
+.imgw{position:relative;aspect-ratio:4/3;background:#fff;display:block}.imgw img{width:100%;height:100%;object-fit:contain;padding:6px}
 .badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--gold);color:var(--ink);font-weight:800;border-radius:999px;padding:1px 10px;font-size:.85rem}
 .store{position:absolute;bottom:10px;inset-inline-start:10px;background:rgba(15,27,45,.85);color:#fff;border-radius:999px;padding:1px 10px;font-size:.75rem}
 .fav{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;border-radius:50%;border:0;background:#fff;font-size:1.2rem;cursor:pointer;box-shadow:var(--sh)}.fav.on{color:var(--copper)}
@@ -62,7 +62,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .aform{background:#fff;padding:18px;border-radius:var(--r);box-shadow:var(--sh);display:grid;gap:12px}.aform label{display:grid;gap:4px;font-weight:600;font-size:.92rem}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chk{display:flex!important;align-items:center;gap:8px}.chk input{width:auto}
 .tbl{display:grid;gap:10px}.trow{display:flex;gap:12px;align-items:center;background:#fff;border-radius:12px;padding:10px;flex-wrap:wrap}.trow img{width:56px;height:70px;object-fit:cover;border-radius:8px}.ti{flex:1;display:flex;flex-direction:column;min-width:200px}.ti span{color:var(--muted);font-size:.85rem}.ti a{font-size:.75rem;color:var(--copper);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
 @media(max-width:640px){.links{display:none}.nav-in{justify-content:space-between}.hero{min-height:440px}}
-.brand img{border:1.5px solid rgba(246,239,230,.28);border-radius:12px}
+.brand img{border:1.5px solid rgba(255,255,255,.22);border-radius:12px}
 .btn.wa{background:#1f9d55;border-color:#1f9d55}.btn.wa:hover{background:#17804a;border-color:#17804a}
 .ov{position:fixed;inset:0;background:rgba(15,27,45,.6);z-index:60;display:flex;align-items:flex-end;justify-content:center;overflow:auto}
 @media(min-width:640px){.ov{align-items:center}}
@@ -77,7 +77,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .okmsg{color:#17804a;font-size:.92rem;text-align:center}.lnk{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.lnk button,.back{background:none;border:0;color:var(--muted);cursor:pointer;font-size:.9rem;text-decoration:underline}
 .trust{background:var(--paper);border-bottom:1px solid var(--line)}.trust-in{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding-top:14px;padding-bottom:14px}@media(min-width:720px){.trust-in{grid-template-columns:repeat(4,1fr)}}.trust-in div{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.92rem;justify-content:center}.trust-in span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--sand);color:var(--copper)}
 
-.gal{min-width:0}.dimg .gv{width:100%;aspect-ratio:4/5;border:0;background:#000;display:block}
+.gal{min-width:0}.dimg .gv{width:100%;aspect-ratio:4/3;border:0;background:#000;display:block}.dimg img{background:#fff;object-fit:contain}
 .thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
 .thumbs button{flex:0 0 64px;height:64px;border:2px solid transparent;border-radius:10px;overflow:hidden;background:#fff;padding:0;cursor:pointer}
 .thumbs button.on{border-color:var(--brand,#c8643a)}.thumbs img{width:100%;height:100%;object-fit:cover}

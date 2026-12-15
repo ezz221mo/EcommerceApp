@@ -5,7 +5,7 @@ import { Grid, Loading, Steps, GroupCard, discount } from '../components.jsx';
 import { CATEGORIES, BRAND } from '../config.js';
 import { ICheck, IPhone, ITruck, IWhatsapp, ITag } from '../icons.jsx';
 
-const TRUST = [[ICheck, 'أسعار مختارة'], [IPhone, 'تأكيد الطلب بالتليفون'], [ITruck, 'الدفع عند الاستلام'], [IWhatsapp, 'واتساب لأي استفسار']];
+const TRUST = [[ICheck, 'مواصفات كاملة'], [IPhone, 'تأكيد الطلب بالتليفون'], [ITruck, 'استلام من الفرع أو شحن'], [IWhatsapp, 'واتساب لأي استفسار']];
 
 export default function Home() {
   const { products, loading, error } = useStore();
@@ -16,12 +16,12 @@ export default function Home() {
   const body = (list, emptyMsg, cols) => (loading ? <Loading /> : error ? <div className="empty">{error}</div> : list.length ? <Grid list={list} cols={cols} /> : <div className="empty">{emptyMsg}</div>);
   return (
     <>
-      <section className="hero" style={{ backgroundImage: 'linear-gradient(270deg, rgba(15,27,45,.88) 0%, rgba(15,27,45,.55) 55%, rgba(15,27,45,.1) 100%), url(/hero.jpg)' }}>
+      <section className="hero" style={{ backgroundImage: 'linear-gradient(270deg, rgba(11,18,32,.9) 0%, rgba(11,18,32,.6) 55%, rgba(11,18,32,.15) 100%), url(/hero.jpg)' }}>
         <div className="wrap hero-in">
-          <span className="pill">ملابس مختارة بسعر حلو</span>
-          <h1>لبس شيك وسعره حلو، <em>اختيارنا ليك</em></h1>
-          <p>{BRAND} بيجمعلك ملابس مختارة من المتاجر والمنصات اللي بنشتغل معاها في مكان واحد. اختار اللي يعجبك، اطلبه من الموقع، وهنكلمك على التليفون لتأكيد الطلب.</p>
-          <div className="row"><Link to="/products" className="btn lg">تصفح المنتجات</Link><Link to="/about" className="btn lg outline">إزاي بنشتغل؟</Link></div>
+          <span className="pill">لابتوبات وهاردوير</span>
+          <h1>لابتوبات وورك ستيشن، <em>بمواصفات مكتوبة بالكامل</em></h1>
+          <p>{BRAND} بيجمعلك أجهزة من موردين مختلفين في مكان واحد: المواصفات كاملة، والسعر واضح، ومفيش حاجة مخفية. اطلب من الموقع وهنكلمك نأكد التفاصيل قبل أي حاجة.</p>
+          <div className="row"><Link to="/products" className="btn lg">تصفح الأجهزة</Link><Link to="/about" className="btn lg outline">إزاي بنشتغل؟</Link></div>
         </div>
       </section>
       <section className="trust"><div className="wrap trust-in">{TRUST.map(([I, t]) => <div key={t}><span><I /></span>{t}</div>)}</div></section>
@@ -32,18 +32,18 @@ export default function Home() {
           <button className={`chip ${!cat ? 'on' : ''}`} onClick={() => setCat('')}>الكل</button>
           {CATEGORIES.map((c) => <button key={c.id} className={`chip ${cat === c.id ? 'on' : ''}`} onClick={() => setCat(c.id)}>{c.label}</button>)}
         </div>
-        {body(shown, 'مفيش منتجات في القسم ده لسه. تابعنا، المنتجات بتنزل أول بأول.', 3)}
+        {body(shown, 'مفيش أجهزة في القسم ده لسه. تابعنا، الجديد بينزل أول بأول.', 3)}
         <div className="center"><Link to={cat ? `/products?cat=${cat}` : '/products'} className="btn ghost">عرض الكل</Link></div>
       </section>
 
       <section className="wrap sec offers-sec">
-        <div className="sec-h"><h2><ITag /> أقوى العروض</h2><Link to="/products?disc=1" className="more">كل العروض ←</Link></div>
-        {loading ? <Loading /> : offers.length ? <Grid list={offers} /> : <div className="empty soft">العروض القوية بتنزل هنا أول ما تتوفر. انضم للجروب وهتعرف أول بأول.</div>}
+        <div className="sec-h"><h2><ITag /> عروض بسعر أقل</h2><Link to="/products?disc=1" className="more">كل العروض ←</Link></div>
+        {loading ? <Loading /> : offers.length ? <Grid list={offers} /> : <div className="empty soft">لما ينزل جهاز بسعر أقل من سعره الأصلي هتلاقيه هنا. انضم للجروب وهتعرف أول بأول.</div>}
       </section>
 
       <section className="wrap sec">
-        <div className="sec-h"><h2>المنتجات الحديثة</h2><Link to="/products" className="more">عرض الكل ←</Link></div>
-        {body(recent, 'المنتجات الجديدة قريبا. ارجع بعد شوية.')}
+        <div className="sec-h"><h2>أحدث الإضافات</h2><Link to="/products" className="more">عرض الكل ←</Link></div>
+        {body(recent, 'الأجهزة الجديدة قريبا. ارجع بعد شوية.')}
       </section>
 
       <section className="wrap sec">

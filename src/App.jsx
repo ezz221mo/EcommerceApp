@@ -47,11 +47,11 @@ function Footer() {
       <div className="wrap foot-in">
         <div>
           <div className="brand light"><img src="/logo.png" alt="" width="36" height="36" /><span>{BRAND}</span></div>
-          <p>لبس شيك بسعر حلو، مختار من المتاجر والمنصات اللي بنشتغل معاها. اطلب من الموقع وهنكلمك لتأكيد الطلب.</p>
+          <p>لابتوبات وورك ستيشن وإكسسوارات، بمواصفات كاملة وسعر واضح. اطلب من الموقع وهنكلمك نأكد التفاصيل قبل أي حاجة.</p>
         </div>
         <div>
           <h4>روابط</h4>
-          <Link to="/products">المنتجات</Link><Link to="/favorites">المفضلة</Link><Link to="/cart">السلة</Link><Link to="/about">عن لبّيس</Link>
+          <Link to="/products">المنتجات</Link><Link to="/favorites">المفضلة</Link><Link to="/cart">السلة</Link><Link to="/about">عن {BRAND}</Link>
         </div>
         <div>
           <h4>تواصل معنا</h4>
@@ -59,10 +59,10 @@ function Footer() {
           <a href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer">واتساب</a>
           {WHATSAPP_GROUP_URL && <a href={WHATSAPP_GROUP_URL} target="_blank" rel="noopener noreferrer">جروبنا على واتساب (للتحديثات والمتابعة)</a>}
           <a href={FACEBOOK_URL} target="_blank" rel="noopener noreferrer">فيسبوك</a>
-          <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك</a>
+          {TIKTOK_URL && <a href={TIKTOK_URL} target="_blank" rel="noopener noreferrer">تيك توك</a>}
         </div>
       </div>
-      <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. بنكسب عمولة صغيرة من المتاجر لما تشتري من خلال روابطنا، من غير أي زيادة عليك.
+      <div className="wrap copy">© {new Date().getFullYear()} {BRAND}. الأسعار والمواصفات من المورّد، وبنأكدها معاك بالتليفون قبل الطلب.
         <div className="zodex">© {new Date().getFullYear()} Zodex. جميع الحقوق محفوظة</div>
       </div>
     </footer>
