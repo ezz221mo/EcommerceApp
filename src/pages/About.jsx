@@ -5,7 +5,7 @@ import { BRAND, PHONE_DISPLAY, PHONE_INTL, CATEGORIES, TIKTOK_URL, FACEBOOK_URL 
 import { IWhatsapp, ITiktok, IFacebook, ITag, IShield, ISpark, IPhone, IList } from '../icons.jsx';
 
 const VALUES = [
-  [IList, 'مواصفات كاملة', 'كل جهاز بنكتب مواصفاته كاملة: المعالج، الرامات، التخزين، الشاشة، وكارت الشاشة. مفيش سطر ناقص تقرر من غيره.'],
+  [IList, 'مواصفات كاملة', 'كل جهاز بنكتب مواصفاته كاملة: CPU، RAM، Storage، Display، وGPU. مفيش سطر ناقص تقرر من غيره.'],
   [ITag, 'سعر واضح', 'السعر اللي بتشوفه في الصفحة هو سعر الجهاز من المورّد، ومكتوب من غير زيادات مخفية.'],
   [IShield, 'تأكيد قبل الطلب', 'قبل ما تكمل أي حاجة، بنكلمك نأكد الموديل والسعر والتفاصيل المتاحة (الضمان والاستلام أو الشحن).'],
 ];
@@ -28,8 +28,8 @@ export default function About() {
       <section className="a-hero">
         <div className="wrap a-hero-in">
           <span className="pill">عن {BRAND}</span>
-          <h1>لابتوبات وهاردوير، <em>بمواصفات وسعر واضحين</em></h1>
-          <p>{BRAND} بيجمعلك عروض لابتوبات وورك ستيشن وإكسسوارات من موردين مختلفين في مكان واحد. المواصفات مكتوبة كاملة، والسعر ظاهر، والقرار قرارك.</p>
+          <h1>Laptops &amp; Hardware، <em>بمواصفات وسعر واضحين</em></h1>
+          <p>{BRAND} بيجمعلك عروض Laptops وWorkstations وAccessories من موردين مختلفين في مكان واحد. المواصفات مكتوبة كاملة، والسعر ظاهر، والقرار قرارك.</p>
           <div className="row"><Link className="btn lg" to="/products">تصفح الأجهزة</Link><a className="btn lg outline" href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer"><IWhatsapp /> كلمنا</a></div>
         </div>
       </section>

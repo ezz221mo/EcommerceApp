@@ -5,6 +5,7 @@ import { track } from '../track.js';
 import { Loading, Gallery, Grid, discount } from '../components.jsx';
 import { money, catLabel, platformOf, PHONE_INTL } from '../config.js';
 import { splitList, linesOf, specsOf, sizeSort, swatch } from '../lib.js';
+import { enTerms, enSpecKey } from '../terms.js';
 import { ICheck, IHeart, IBag, IRuler, IPalette, IList, ISpark, IBox, IPhone, ITruck, IWhatsapp, IShield, ITag } from '../icons.jsx';
 
 function Block({ icon: I, title, children, cls = '' }) {
@@ -58,7 +59,7 @@ export default function ProductDetail() {
             <div className="price big"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}</div>
             {d > 0 && <span className="save">وفّر {money(p.oldPrice - p.price)} ({d}%)</span>}
           </div>
-          {p.description && <p className="intro">{p.description}</p>}
+          {p.description && <p className="intro">{enTerms(p.description)}</p>}
           {sizes.length > 0 && (
             <div className="opt-row"><h4><IRuler /> المقاسات المتاحة</h4><div className="chips">{sizes.map((s) => <span key={s} className="ch sz">{s}</span>)}</div></div>
           )}
@@ -84,12 +85,12 @@ export default function ProductDetail() {
       <div className="blocks">
         {highlights.length > 0 && (
           <Block icon={ISpark} title="المميزات">
-            <ul className="hl">{highlights.map((h) => <li key={h}><ICheck />{h}</li>)}</ul>
+            <ul className="hl">{highlights.map((h) => <li key={h}><ICheck />{enTerms(h)}</li>)}</ul>
           </Block>
         )}
         {specs.length > 0 && (
           <Block icon={IList} title="المواصفات">
-            <dl className="specs">{specs.map((s) => <div key={s.k}><dt>{s.k}</dt><dd>{s.v}</dd></div>)}</dl>
+            <dl className="specs">{specs.map((s) => <div key={s.k}><dt>{enSpecKey(s.k)}</dt><dd>{enTerms(s.v)}</dd></div>)}</dl>
           </Block>
         )}
         <Block icon={IBox} title="إزاي تطلب المنتج ده؟" cls="ordr">

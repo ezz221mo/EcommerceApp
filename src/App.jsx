@@ -47,7 +47,7 @@ function Footer() {
       <div className="wrap foot-in">
         <div>
           <div className="brand light"><img src="/logo.png" alt="" width="36" height="36" /><span>{BRAND}</span></div>
-          <p>لابتوبات وورك ستيشن وإكسسوارات، بمواصفات كاملة وسعر واضح. اطلب من الموقع وهنكلمك نأكد التفاصيل قبل أي حاجة.</p>
+          <p>Laptops وWorkstations وAccessories، بمواصفات كاملة وسعر واضح. اطلب من الموقع وهنكلمك نأكد التفاصيل قبل أي حاجة.</p>
         </div>
         <div>
           <h4>روابط</h4>

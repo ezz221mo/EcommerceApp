@@ -3,11 +3,11 @@ export const BRAND_EN = 'Lab Zone';
 export const PHONE_DISPLAY = '01044960460';
 export const PHONE_INTL = '201044960460';
 export const CATEGORIES = [
-  { id: 'laptops', label: 'لابتوبات' },
-  { id: 'workstations', label: 'ورك ستيشن' },
-  { id: 'accessories', label: 'إكسسوارات' },
+  { id: 'laptops', label: 'Laptops' },
+  { id: 'workstations', label: 'Workstations' },
+  { id: 'accessories', label: 'Accessories' },
 ];
-export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || 'لابتوبات';
+export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || 'Laptops';
 export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')} ج.م` : '');
 
 // Sources. mode 'form' = the customer enters the order here and it is posted to the store's Telegram bot.

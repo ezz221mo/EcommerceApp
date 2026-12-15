@@ -18,8 +18,8 @@ export default function Home() {
     <>
       <section className="hero" style={{ backgroundImage: 'linear-gradient(270deg, rgba(11,18,32,.9) 0%, rgba(11,18,32,.6) 55%, rgba(11,18,32,.15) 100%), url(/hero.jpg)' }}>
         <div className="wrap hero-in">
-          <span className="pill">لابتوبات وهاردوير</span>
-          <h1>لابتوبات وورك ستيشن، <em>بمواصفات مكتوبة بالكامل</em></h1>
+          <span className="pill">Laptops &amp; Hardware</span>
+          <h1>Laptops وWorkstations، <em>بمواصفات مكتوبة بالكامل</em></h1>
           <p>{BRAND} بيجمعلك أجهزة من موردين مختلفين في مكان واحد: المواصفات كاملة، والسعر واضح، ومفيش حاجة مخفية. اطلب من الموقع وهنكلمك نأكد التفاصيل قبل أي حاجة.</p>
           <div className="row"><Link to="/products" className="btn lg">تصفح الأجهزة</Link><Link to="/about" className="btn lg outline">إزاي بنشتغل؟</Link></div>
         </div>
