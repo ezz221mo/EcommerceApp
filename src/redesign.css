@@ -57,7 +57,7 @@ main>*,.wrap>.ph-row,.pd>*{animation:up .5s ease both}
 .step{position:relative;transition:.25s;border:1px solid transparent}.step:hover{transform:translateY(-4px);border-color:var(--gold)}
 .step .sn{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--gold);font-weight:900;display:grid;place-items:center;margin-bottom:10px}
 .step h3{font-size:1.05rem;margin-bottom:4px}
-.gcard{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#0f1b2d,#1d3350);color:#fff;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:var(--sh);flex-wrap:wrap}
+.gcard{display:flex;align-items:center;gap:18px;background:linear-gradient(135deg,#0B1220,#16324C);color:#fff;border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:var(--sh);flex-wrap:wrap}
 .gi{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.1);display:grid;place-items:center;color:var(--gold)}.gi svg{width:30px;height:30px}
 .gt{flex:1;min-width:220px}.gt h3{font-size:1.2rem}.gt p{opacity:.85}
 /* products */
@@ -129,8 +129,8 @@ main>*,.wrap>.ph-row,.pd>*{animation:up .5s ease both}
  .foot{padding-bottom:70px}
 }
 /* about */
-.a-hero{background:linear-gradient(135deg,#0f1b2d 0%,#22395a 100%);color:#fff;padding:clamp(40px,8vw,90px) 0;position:relative;overflow:hidden}
-.a-hero::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(227,176,75,.28),transparent 70%);top:-120px;inset-inline-start:-80px}
+.a-hero{background:linear-gradient(135deg,#0B1220 0%,#16324C 100%);color:#fff;padding:clamp(40px,8vw,90px) 0;position:relative;overflow:hidden}
+.a-hero::after{content:"";position:absolute;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.22),transparent 70%);top:-120px;inset-inline-start:-80px}
 .a-hero-in{position:relative;z-index:1}.a-hero h1{font-size:clamp(1.8rem,5vw,3rem);font-weight:900;margin:12px 0;line-height:1.3}.a-hero p{max-width:640px;opacity:.9;font-size:1.08rem}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
 .stats div{background:#fff;border-radius:var(--r);box-shadow:var(--sh);padding:20px;text-align:center;display:flex;flex-direction:column;transition:.25s}.stats div:hover{transform:translateY(-4px)}
