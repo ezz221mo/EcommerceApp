@@ -19,6 +19,7 @@ export const enTerms = (s) => {
   for (const [re, fn] of RULES) t = t.replace(re, fn);
   t = t.replace(/الجيل\s*(?:ال)?\s*(\d+)/g, '$1th Gen').replace(/جيل\s*(?:ال)?\s*(\d+)/g, '$1th Gen');
   t = t.replace(/جيجا/g, 'GB').replace(/بوصة/g, 'inch');
+  t = t.replace(/(^|[\s(])CUP(?=\s*[:：]|\s|$)/g, '$1CPU');
   return t;
 };
 
@@ -28,3 +29,12 @@ const KEYS = {
   'الفرع': 'Branch', 'الشاحن': 'Charger', 'المقاس': 'Size', 'اللون': 'Color',
 };
 export const enSpecKey = (k) => KEYS[String(k || '').trim()] || enTerms(k);
+
+// الوصف بيحتوي ساعات على نفس سطور المواصفات اللي بتتعرض في بلوك المواصفات تحت،
+// فبنشيل السطور دي من الوصف عشان متتكررش: بنسيب الكلام العربي وبنسقط سطور المواصفات.
+const SPEC_LINE = /^\s*(cup|cpu|ram|hard|hdd|ssd|vga|gpu|screen|display|backlit|processor|storage|battery|weight|os|windows)\b/i;
+export const introText = (txt) => {
+  const lines = String(txt || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+  const kept = lines.filter((l) => /[\u0600-\u06FF]/.test(l) && !SPEC_LINE.test(l));
+  return enTerms((kept.length ? kept : lines).join('\n'));
+};
