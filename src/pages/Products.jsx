@@ -19,9 +19,9 @@ function Filters({ f, set, toggle, opts, clear, count }) {
       </div>
       <div className="fg"><h4>السعر (ج.م)</h4>
         <div className="pr">
-          <input type="number" inputMode="numeric" min="0" placeholder={opts.min ? `من ${opts.min}` : 'من'} value={f.min} onChange={(e) => set({ min: e.target.value })} />
+          <input type="number" inputMode="numeric" min="0" placeholder='من' value={f.min} onChange={(e) => set({ min: e.target.value })} />
           <span>-</span>
-          <input type="number" inputMode="numeric" min="0" placeholder={opts.max ? `إلى ${opts.max}` : 'إلى'} value={f.max} onChange={(e) => set({ max: e.target.value })} />
+          <input type="number" inputMode="numeric" min="0" placeholder='إلى' value={f.max} onChange={(e) => set({ max: e.target.value })} />
         </div>
         <div className="fl presets">
           {opts.presets.map(([l, a, b]) => <button key={l} className={`opt ${String(f.min) === String(a) && String(f.max) === String(b) ? 'on' : ''}`} onClick={() => set({ min: String(a), max: String(b) })}>{l}</button>)}
