@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
-import { money, platformOf, PHONE_INTL } from './config.js';
+import { money, platformOf, PHONE_INTL, assetUrl } from './config.js';
 import { track, trackVisit } from './track.js';
 
 const Ctx = createContext(null);
@@ -21,7 +21,7 @@ export function StoreProvider({ children }) {
     setLoading(true);
     try {
       const snap = await getDocs(collection(db, 'products'));
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.type === 'affiliate' && p.active !== false);
+      const list = snap.docs.map((d) => { const v = d.data(); return { id: d.id, ...v, image: assetUrl(v.image), images: (v.images || []).map(assetUrl) }; }).filter((p) => p.type === 'affiliate' && p.active !== false);
       list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setProducts(list); setError('');
     } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }

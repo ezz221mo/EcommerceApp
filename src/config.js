@@ -29,3 +29,6 @@ export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61595703562
 // Leave empty to hide the entry.
 export const TIKTOK_URL = '';
 export const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/IKou0CJl8JA0woxWTKmRdU?s=cl&p=a&iam=2';
+
+// يحوّل روابط الصور القديمة (دومين لبّيس) للدومين الحالي
+export const assetUrl = (u) => (typeof u === 'string' ? u.replace(/^https?:\/\/(labees-store|labzone|lab-zone|ecommerce-app-nine-kohl)\.vercel\.app/i, window.location.origin) : u);
