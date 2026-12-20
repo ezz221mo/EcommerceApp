@@ -20,6 +20,7 @@ export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')
 // Required fields per platform were verified only partly (Taager asks name + phone and advises a second phone);
 // the rest are not public, so the same full set is used until someone with an account confirms.
 export const PLATFORMS = [
+  { id: 'msweq', label: 'مسوّق', mode: 'form' },
   { id: 'amazon', label: 'أمازون مصر', mode: 'link' },
   { id: 'noon', label: 'نون', mode: 'link' },
   { id: 'jumia', label: 'جوميا', mode: 'link' },
