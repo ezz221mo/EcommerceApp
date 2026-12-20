@@ -1,17 +1,12 @@
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
-import { money, platformOf, PHONE_INTL, assetUrl } from './config.js';
+import { money, platformOf, PHONE_INTL } from './config.js';
 import { track, trackVisit } from './track.js';
 
 const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-// طلب المنتجات ساعات بيعلّق من غير ما يفشل، فبنحط سقف للوقت عشان نجرب تاني بدل ما الصفحة تقعد تحمّل للأبد.
-const withTimeout = (promise, ms) => Promise.race([
-  promise,
-  new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), ms)),
-]);
 
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState([]);
@@ -23,19 +18,14 @@ export function StoreProvider({ children }) {
   const [orderFor, setOrderFor] = useState(null);
 
   const refresh = useCallback(async () => {
-    setLoading(true); setError('');
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      try {
-        const snap = await withTimeout(getDocs(collection(db, 'products')), 5000);
-        const list = snap.docs.map((d) => { const v = d.data(); return { id: d.id, ...v, image: assetUrl(v.image), images: (v.images || []).map(assetUrl) }; }).filter((p) => p.type === 'affiliate' && p.active !== false);
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        setProducts(list); setError(''); setLoading(false);
-        return;
-      } catch (e) {
-        if (attempt < 3) await new Promise((r) => setTimeout(r, 2000));
-      }
-    }
-    setError('تعذر تحميل المنتجات، حاول مرة تانية.'); setLoading(false);
+    setLoading(true);
+    try {
+      const snap = await getDocs(collection(db, 'products'));
+      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.type === 'affiliate' && p.active !== false);
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      setProducts(list); setError('');
+    } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }
+    setLoading(false);
   }, []);
   useEffect(() => { refresh(); trackVisit(); }, [refresh]);
   useEffect(() => { localStorage.setItem('kx_cart', JSON.stringify(cart)); }, [cart]);

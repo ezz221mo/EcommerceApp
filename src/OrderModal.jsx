@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useStore } from './store.jsx';
-import { GOVERNORATES, PHONE_INTL, money, platformOf, BRAND } from './config.js';
+import { GOVERNORATES, PHONE_INTL, money, platformOf } from './config.js';
 
 const list = (v) => String(v || '').split(/[,،]/).map((x) => x.trim()).filter(Boolean);
 const INIT = { name: '', phone: '', phone2: '', governorate: '', city: '', address: '', size: '', color: '', qty: 1, notes: '', website: '' };
@@ -36,7 +36,7 @@ export default function OrderModal() {
       <div className="md">
         <button className="mx" onClick={() => setOrderFor(null)} aria-label="إغلاق">×</button>
         {done ? (
-          <div className="ok"><div className="tick">✓</div><h2>وصلنا طلبك</h2><p>هنكلمك على رقمك لتأكيد الطلب. شكرا لثقتك في {BRAND}.</p><button className="btn" onClick={() => setOrderFor(null)}>تمام</button></div>
+          <div className="ok"><div className="tick">✓</div><h2>وصلنا طلبك</h2><p>هنكلمك على رقمك لتأكيد الطلب. شكرا لثقتك في لبّيس.</p><button className="btn" onClick={() => setOrderFor(null)}>تمام</button></div>
         ) : (
           <form onSubmit={submit}>
             <div className="mp"><img src={p.image} alt="" /><div><h3>{p.title}</h3><b>{money(p.price)}</b></div></div>

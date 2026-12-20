@@ -7,7 +7,7 @@ import { CATEGORIES, STORES, PLATFORMS, money, catLabel, ADMIN_EMAIL } from '../
 import { useStore } from '../store.jsx';
 import { linesToSpecs, specsToLines, linesOf } from '../lib.js';
 
-const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'laptops', store: STORES[0], affiliateUrl: '', couponCode: '', images: '', videos: '', description: '', sizes: '', colors: '', highlights: '', specs: '', active: true };
+const EMPTY = { title: '', image: '', price: '', oldPrice: '', category: 'men', store: STORES[0], affiliateUrl: '', couponCode: '', images: '', videos: '', description: '', sizes: '', colors: '', highlights: '', specs: '', active: true };
 
 function Login() {
   const [mode, setMode] = useState('login');

@@ -5,7 +5,7 @@ const PHONE = /^(?:\+?20|0)?1[0125]\d{8}$/;
 
 export function buildMessage(o) {
   const L = [
-    '💻 طلب جديد من لاب زون',
+    '🛍 طلب جديد من لبّيس',
     `المنصة: ${o.platform || '-'}`,
     `المنتج: ${o.productTitle}`,
     `السعر: ${o.price || '-'} ج.م  × الكمية: ${o.qty}`,

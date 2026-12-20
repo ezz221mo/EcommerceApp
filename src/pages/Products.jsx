@@ -19,9 +19,9 @@ function Filters({ f, set, toggle, opts, clear, count }) {
       </div>
       <div className="fg"><h4>السعر (ج.م)</h4>
         <div className="pr">
-          <input type="number" inputMode="numeric" min="0" placeholder='من' value={f.min} onChange={(e) => set({ min: e.target.value })} />
+          <input type="number" inputMode="numeric" min="0" placeholder={opts.min ? `من ${opts.min}` : 'من'} value={f.min} onChange={(e) => set({ min: e.target.value })} />
           <span>-</span>
-          <input type="number" inputMode="numeric" min="0" placeholder='إلى' value={f.max} onChange={(e) => set({ max: e.target.value })} />
+          <input type="number" inputMode="numeric" min="0" placeholder={opts.max ? `إلى ${opts.max}` : 'إلى'} value={f.max} onChange={(e) => set({ max: e.target.value })} />
         </div>
         <div className="fl presets">
           {opts.presets.map(([l, a, b]) => <button key={l} className={`opt ${String(f.min) === String(a) && String(f.max) === String(b) ? 'on' : ''}`} onClick={() => set({ min: String(a), max: String(b) })}>{l}</button>)}
@@ -61,7 +61,7 @@ export default function Products() {
     const min = prices.length ? Math.min(...prices) : 0; const max = prices.length ? Math.max(...prices) : 0;
     const sizes = [...new Set(products.flatMap((p) => splitList(p.sizes)))].sort(sizeSort);
     const colors = [...new Set(products.flatMap((p) => splitList(p.colors)))];
-    const presets = max ? [['أقل من 20 ألف', 0, 20000], ['20 - 30 ألف', 20000, 30000], ['أكتر من 30 ألف', 30000, 1000000]] : [];
+    const presets = max ? [['أقل من 300', 0, 300], ['300 - 500', 300, 500], ['أكتر من 500', 500, 100000]] : [];
     return { min, max, sizes, colors, presets };
   }, [products]);
 
@@ -75,8 +75,7 @@ export default function Products() {
       if (f.disc && discount(p) <= 0) return false;
       if (f.sizes.length && !f.sizes.some((s) => splitList(p.sizes).includes(s))) return false;
       if (f.colors.length && !f.colors.some((s) => splitList(p.colors).includes(s))) return false;
-      if (words.length) { const spec = typeof p.specs === 'string' ? p.specs : (p.specs || []).map((x) => `${x.k} ${x.v}`).join(' ');
-        const hay = norm([p.title, p.description, catLabel(p.category), p.sizes, p.colors, p.highlights, spec].join(' ')); if (!words.every((w) => hay.includes(w))) return false; }
+      if (words.length) { const hay = norm([p.title, p.description, catLabel(p.category), p.sizes, p.colors].join(' ')); if (!words.every((w) => hay.includes(w))) return false; }
       return true;
     });
     if (f.sort === 'low') l = [...l].sort((a, b) => a.price - b.price);
@@ -97,7 +96,7 @@ export default function Products() {
     <div className="wrap sec prod-page">
       <div className="ph-row"><h1 className="ph">المنتجات</h1>{!loading && <span className="cnt">{list.length} منتج</span>}</div>
       <div className="bar">
-        <label className="search"><ISearch /><input type="search" placeholder="ابحث بالاسم أو الموديل..." value={f.q} onChange={(e) => patch({ q: e.target.value })} />{f.q && <button type="button" className="clr" onClick={() => patch({ q: '' })} aria-label="مسح البحث"><IClose /></button>}</label>
+        <label className="search"><ISearch /><input type="search" placeholder="ابحث بالاسم أو اللون أو المقاس..." value={f.q} onChange={(e) => patch({ q: e.target.value })} />{f.q && <button type="button" className="clr" onClick={() => patch({ q: '' })} aria-label="مسح البحث"><IClose /></button>}</label>
         <select className="sortsel" value={f.sort} onChange={(e) => patch({ sort: e.target.value === 'new' ? '' : e.target.value })} aria-label="ترتيب">{SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
         <button className="btn ghost sm fbtn" onClick={() => setOpen(true)}><IFilter /> فلتر{active ? ` (${active})` : ''}</button>
       </div>

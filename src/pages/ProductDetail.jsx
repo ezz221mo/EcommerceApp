@@ -5,7 +5,6 @@ import { track } from '../track.js';
 import { Loading, Gallery, Grid, discount } from '../components.jsx';
 import { money, catLabel, platformOf, PHONE_INTL } from '../config.js';
 import { splitList, linesOf, specsOf, sizeSort, swatch } from '../lib.js';
-import { enTerms, enSpecKey, introText, dedupeHighlights } from '../terms.js';
 import { ICheck, IHeart, IBag, IRuler, IPalette, IList, ISpark, IBox, IPhone, ITruck, IWhatsapp, IShield, ITag } from '../icons.jsx';
 
 function Block({ icon: I, title, children, cls = '' }) {
@@ -19,7 +18,7 @@ function Block({ icon: I, title, children, cls = '' }) {
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { products, loading, error, refresh, favs, toggleFav, cart, toggleCart, say, buy, buyWa } = useStore();
+  const { products, loading, favs, toggleFav, cart, toggleCart, say, buy, buyWa } = useStore();
   useEffect(() => {
     try {
       const k = 'lb_pv_' + id;
@@ -28,21 +27,13 @@ export default function ProductDetail() {
     } catch { /* ignore */ }
     track('views', id);
   }, [id]);
-  if (loading || (!products.length && !error)) return <Loading />;
-
+  if (loading) return <Loading />;
+  
   const p = products.find((x) => x.id === id);
-  if (!p && error) return (
-    <div className="wrap empty">
-      <h2>جاري التحميل…</h2>
-      <p>معرفناش نجيب بيانات المنتج. جرّب تحميل الصفحة تاني.</p>
-      <button className="btn" onClick={() => refresh()}>إعادة المحاولة</button>
-      <Link className="btn ghost" to="/products">رجوع للمنتجات</Link>
-    </div>
-  );
   if (!p) return <div className="wrap empty"><h2>المنتج مش موجود</h2><Link className="btn" to="/products">رجوع للمنتجات</Link></div>;
   const d = discount(p);
   const sizes = splitList(p.sizes).sort(sizeSort); const colors = splitList(p.colors);
-  const specs = specsOf(p); const highlights = dedupeHighlights(linesOf(p.highlights), specs);
+  const highlights = linesOf(p.highlights); const specs = specsOf(p);
   const mode = platformOf(p.store).mode;
   const form = mode === 'form' || mode === 'both';
   const both = mode === 'both';
@@ -53,8 +44,8 @@ export default function ProductDetail() {
   const order = waOnly
     ? [['اضغط "اطلب الآن"', 'هيفتحلك واتساب برسالة فيها اسم المنتج وسعره.'], ['ابعت الرسالة', 'دوس إرسال، وإحنا بنرد عليك نأكد المقاس واللون والعنوان.'], ['الدفع والتوصيل', 'بنتفق معاك على التفاصيل، والدفع عند الاستلام.']]
     : form
-    ? [['اضغط "اطلب الآن"', 'هيفتحلك فورم قصير.'], ['اكتب بياناتك', 'الاسم، رقم التليفون، المحافظة، وأي ملاحظات عن الجهاز.'], ['استنى مكالمتنا', 'بنكلمك نأكد الموديل والسعر والتفاصيل المتاحة قبل أي حاجة.']]
-    : [['اضغط "اطلب الآن"', 'هتتحول لصفحة المنتج عند المورّد.'], ['كمّل طلبك هناك', 'بنفس المواصفات والسعر اللي شوفتهم هنا.'], ['الدفع والتوصيل', 'بيتم حسب الطرق المتاحة عند المورّد.']];
+    ? [['اضغط "اطلب الآن"', 'هيفتحلك فورم قصير.'], ['اكتب بياناتك', 'الاسم، رقم التليفون، المحافظة والعنوان، واختار المقاس واللون.'], ['استنى مكالمتنا', 'بنتصل بيك نأكد الطلب، وبعدها بيتشحن لحد بابك وتدفع عند الاستلام.']]
+    : [['اضغط "اطلب الآن"', 'هتتحول لصفحة المنتج في المتجر الأصلي.'], ['اختار المقاس واللون', 'من صفحة المتجر وكمّل طلبك هناك.'], ['الدفع والتوصيل', 'بيتم من المتجر نفسه حسب الطرق المتاحة عنده.']];
   return (
     <div className="wrap sec pd">
       <nav className="crumbs" aria-label="مسار الصفحة"><Link to="/">الرئيسية</Link><span>/</span><Link to={`/products?cat=${p.category}`}>{catLabel(p.category)}</Link><span>/</span><em>{p.title}</em></nav>
@@ -67,7 +58,7 @@ export default function ProductDetail() {
             <div className="price big"><b>{money(p.price)}</b>{p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}</div>
             {d > 0 && <span className="save">وفّر {money(p.oldPrice - p.price)} ({d}%)</span>}
           </div>
-          {p.description && <p className="intro">{introText(p.description)}</p>}
+          {p.description && <p className="intro">{p.description}</p>}
           {sizes.length > 0 && (
             <div className="opt-row"><h4><IRuler /> المقاسات المتاحة</h4><div className="chips">{sizes.map((s) => <span key={s} className="ch sz">{s}</span>)}</div></div>
           )}
@@ -85,7 +76,7 @@ export default function ProductDetail() {
           <ul className="perks">
             <li><ITruck />{form ? 'الدفع عند الاستلام' : 'الدفع والشحن من المتجر'}</li>
             <li><IPhone />تأكيد الطلب بالتليفون</li>
-            <li><IShield />السعر والمواصفات بيتأكدوا معاك قبل الطلب</li>
+            <li><IShield />السعر اللي بتشوفه هو اللي بتدفعه</li>
           </ul>
         </div>
       </div>
@@ -93,19 +84,19 @@ export default function ProductDetail() {
       <div className="blocks">
         {highlights.length > 0 && (
           <Block icon={ISpark} title="المميزات">
-            <ul className="hl">{highlights.map((h) => <li key={h}><ICheck />{enTerms(h)}</li>)}</ul>
+            <ul className="hl">{highlights.map((h) => <li key={h}><ICheck />{h}</li>)}</ul>
           </Block>
         )}
         {specs.length > 0 && (
           <Block icon={IList} title="المواصفات">
-            <dl className="specs">{specs.map((s) => <div key={s.k}><dt>{enSpecKey(s.k)}</dt><dd>{enTerms(s.v)}</dd></div>)}</dl>
+            <dl className="specs">{specs.map((s) => <div key={s.k}><dt>{s.k}</dt><dd>{s.v}</dd></div>)}</dl>
           </Block>
         )}
         <Block icon={IBox} title="إزاي تطلب المنتج ده؟" cls="ordr">
           <ol className="ord">{order.map(([t, x], i) => <li key={t}><span>{i + 1}</span><div><b>{t}</b><p>{x}</p></div></li>)}</ol>
         </Block>
         <Block icon={ITag} title="ملاحظات" cls="notes">
-          <p>المواصفات والسعر من المورّد، وبيتأكدوا معاك بالتليفون قبل الطلب. صورة الجهاز ممكن تختلف شوية في الإضاءة حسب شاشتك. لو محتاج أي مساعدة كلمنا على <a href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer">واتساب</a>.</p>
+          <p>السعر والتوفر بيتحدثوا عند المتجر ساعات. ألوان المنتج ممكن تختلف شوية حسب شاشتك. لو محتاج أي مساعدة كلمنا على <a href={`https://wa.me/${PHONE_INTL}`} target="_blank" rel="noopener noreferrer">واتساب</a>.</p>
         </Block>
       </div>
 
