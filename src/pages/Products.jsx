@@ -61,7 +61,9 @@ export default function Products() {
     const min = prices.length ? Math.min(...prices) : 0; const max = prices.length ? Math.max(...prices) : 0;
     const sizes = [...new Set(products.flatMap((p) => splitList(p.sizes)))].sort(sizeSort);
     const colors = [...new Set(products.flatMap((p) => splitList(p.colors)))];
-    const presets = max ? [['أقل من 300', 0, 300], ['300 - 500', 300, 500], ['أكتر من 500', 500, 100000]] : [];
+    const round50 = (n) => Math.round(n / 50) * 50;
+    const a = round50(min + (max - min) / 3), b = round50(min + (2 * (max - min)) / 3);
+    const presets = max ? [['أقل من ' + a, 0, a], [a + ' - ' + b, a, b], ['أكتر من ' + b, b, 1000000]] : [];
     return { min, max, sizes, colors, presets };
   }, [products]);
 
