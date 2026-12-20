@@ -5,9 +5,6 @@ export const CATEGORIES = [
   { id: 'men', label: 'ملابس رجالي' },
   { id: 'women', label: 'ملابس حريمي' },
   { id: 'kids', label: 'ملابس أطفال' },
-  { id: 'shoes', label: 'أحذية' },
-  { id: 'bags', label: 'شنط' },
-  { id: 'accessories', label: 'إكسسوارات وساعات' },
 ];
 export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || 'ملابس';
 export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')} ج.م` : '');
@@ -20,7 +17,7 @@ export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')
 // Required fields per platform were verified only partly (Taager asks name + phone and advises a second phone);
 // the rest are not public, so the same full set is used until someone with an account confirms.
 export const PLATFORMS = [
-  { id: 'msweq', label: 'مسوّق', mode: 'form' },
+  { id: 'msweq', label: 'مسوّق', mode: 'form', fields: { city: 'required', landmark: true } },
   { id: 'amazon', label: 'أمازون مصر', mode: 'link' },
   { id: 'noon', label: 'نون', mode: 'link' },
   { id: 'jumia', label: 'جوميا', mode: 'link' },
@@ -43,6 +40,17 @@ export const PLATFORMS = [
   { id: 'other', label: 'أخرى', mode: 'link' },
 ];
 export const platformOf = (label) => PLATFORMS.find((p) => p.label === label) || { mode: 'link' };
+// شحن مسوّق لكل محافظة (بالجنيه) — من جدولهم الرسمي: القاهرة الكبرى والإسكندرية 95،
+// الدلتا والقناة 100، الصعيد والمحافظات الحدودية 105. بيتحسب على العميل ومش بيتخصم من الربح.
+export const SHIPPING_BY_GOV = {
+  'القاهرة': 95, 'الجيزة': 95, 'الإسكندرية': 95,
+  'القليوبية': 100, 'الدقهلية': 100, 'الشرقية': 100, 'الغربية': 100, 'المنوفية': 100, 'البحيرة': 100,
+  'كفر الشيخ': 100, 'دمياط': 100, 'بورسعيد': 100, 'الإسماعيلية': 100, 'السويس': 100,
+  'الفيوم': 105, 'بني سويف': 105, 'المنيا': 105, 'أسيوط': 105, 'سوهاج': 105, 'قنا': 105, 'الأقصر': 105, 'أسوان': 105,
+  'البحر الأحمر': 105, 'الوادي الجديد': 105, 'مطروح': 105, 'شمال سيناء': 105, 'جنوب سيناء': 105,
+};
+export const shippingOf = (gov) => (gov && SHIPPING_BY_GOV[gov] != null ? SHIPPING_BY_GOV[gov] : null);
+
 export const GOVERNORATES = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
 
 export const STORES = PLATFORMS.map((p) => p.label);

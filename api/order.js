@@ -9,6 +9,8 @@ export function buildMessage(o) {
     `المنصة: ${o.platform || '-'}`,
     `المنتج: ${o.productTitle}`,
     `السعر: ${o.price || '-'} ج.م  × الكمية: ${o.qty}`,
+    o.shipping ? `الشحن: ${o.shipping} ج.م` : '',
+    o.total ? `الإجمالي عند الاستلام: ${o.total} ج.م` : '',
     o.size ? `المقاس: ${o.size}` : '',
     o.color ? `اللون: ${o.color}` : '',
     '',
@@ -17,11 +19,13 @@ export function buildMessage(o) {
     o.phone2 ? `تليفون تاني: ${o.phone2}` : '',
     `المحافظة: ${o.governorate}`,
     o.city ? `المدينة/المنطقة: ${o.city}` : '',
+    o.landmark ? `علامة مميزة: ${o.landmark}` : '',
     `العنوان: ${o.address}`,
     o.notes ? `ملاحظات: ${o.notes}` : '',
     '',
     o.affiliateUrl ? `لينك المنتج: ${o.affiliateUrl}` : '',
     `رقم المنتج: ${o.productId}`,
+    o.storeCode ? `رقم الطلب في المتجر: ${o.storeCode}` : '',
     `الوقت: ${new Date().toLocaleString('ar-EG', { timeZone: 'Africa/Cairo' })}`,
   ];
   return L.filter((x, i, a) => x !== '' || (a[i - 1] !== '' && i)).join('\n');
@@ -30,16 +34,17 @@ export function buildMessage(o) {
 export function validate(b) {
   const o = {
     name: clean(b.name, 80), phone: clean(b.phone, 20).replace(/[\s-]/g, ''), phone2: clean(b.phone2, 20).replace(/[\s-]/g, ''),
-    governorate: clean(b.governorate, 40), city: clean(b.city, 80), address: clean(b.address, 300),
+    governorate: clean(b.governorate, 40), city: clean(b.city, 80), landmark: clean(b.landmark, 120), address: clean(b.address, 300),
     size: clean(b.size, 40), color: clean(b.color, 40), notes: clean(b.notes, 300),
     qty: Math.max(1, Math.min(20, parseInt(b.qty, 10) || 1)),
     productId: clean(b.productId, 80), productTitle: clean(b.productTitle, 200), platform: clean(b.platform, 60),
-    price: clean(b.price, 20), affiliateUrl: /^https?:\/\//i.test(String(b.affiliateUrl || '')) ? clean(b.affiliateUrl, 500) : '',
+    price: clean(b.price, 20), shipping: clean(b.shipping, 10), total: clean(b.total, 20), storeCode: clean(b.storeCode, 30), affiliateUrl: /^https?:\/\//i.test(String(b.affiliateUrl || '')) ? clean(b.affiliateUrl, 500) : '',
   };
   if (o.name.length < 3) return { error: 'اكتب الاسم' };
   if (!PHONE.test(o.phone)) return { error: 'رقم التليفون غير صحيح' };
   if (o.phone2 && !PHONE.test(o.phone2)) return { error: 'رقم التليفون التاني غير صحيح' };
   if (!o.governorate) return { error: 'اختار المحافظة' };
+  if (!o.city) return { error: 'اكتب المدينة أو المنطقة' };
   if (o.address.length < 8) return { error: 'اكتب العنوان بالتفصيل' };
   if (!o.productTitle) return { error: 'المنتج غير معروف' };
   return { order: o };

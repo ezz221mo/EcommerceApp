@@ -84,3 +84,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .thumbs .pv{display:grid;place-items:center;width:100%;height:100%;background:#0f1b2d;color:#fff;font-size:1.3rem}
 .opt{margin:6px 0;color:#374151}
 .card .btn.sm{white-space:nowrap;padding-inline:14px}
+
+.osum{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;display:grid;gap:6px;font-size:.92rem}
+.osum>div{display:flex;justify-content:space-between;gap:10px}
+.osum-tot{border-top:1px dashed var(--line);padding-top:8px;font-weight:800}
+.osum-tot b{color:var(--copper)}
