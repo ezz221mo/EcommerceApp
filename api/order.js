@@ -60,7 +60,40 @@ export function validate(b) {
 const normAr = (s) => String(s || '').toLowerCase()
   .replace(/[ً-ٰٟـ]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
 
-// Resolve the full variant SKU (e.g. HT-1392-BLU-BGS) from مسوّق catalog by color/size names.
+// مسوّق variant SKUs look like HT-1392-BLU-BGS (base-color-size).
+// In test mode the catalog returns demo products, so a real product's
+// variant cannot be resolved from it and the base code alone 404s.
+const COLOR_CODES = {
+  'ازرق': 'BLU', 'blue': 'BLU', 'اسود': 'BLK', 'black': 'BLK',
+  'ابيض': 'WHT', 'white': 'WHT', 'احمر': 'RED', 'red': 'RED',
+  'نبيتي': 'MAR', 'عنابي': 'MAR', 'كحلي': 'NVY', 'navy': 'NVY',
+  'بيج': 'BEG', 'beige': 'BEG', 'زيتي': 'OLV', 'olive': 'OLV',
+  'موف': 'MUV', 'بنفسجي': 'PUR', 'رمادي': 'GRY', 'gray': 'GRY', 'grey': 'GRY',
+  'اخضر': 'GRN', 'green': 'GRN', 'اصفر': 'YEL', 'yellow': 'YEL',
+  'بينك': 'PNK', 'وردي': 'PNK', 'pink': 'PNK', 'بني': 'BRN', 'brown': 'BRN',
+  'برتقالي': 'ORG', 'orange': 'ORG', 'دهبي': 'GLD', 'ذهبي': 'GLD',
+  'فضي': 'SLV', 'تركوازي': 'TRQ', 'فيروزي': 'TRQ', 'سماوي': 'SKY',
+  'كشمير': 'CSH', 'جملي': 'CML', 'هافان': 'HAV', 'رصاصي': 'GRY',
+};
+const SIZE_CODES = {
+  'بيج سايز': 'BGS', 'big size': 'BGS', 'bigsize': 'BGS', 'bgs': 'BGS',
+  'xxxl': '3XL', '3xl': '3XL', 'xxl': 'XXL', '2xl': 'XXL', 'xl': 'XL',
+  'l': 'L', 'm': 'M', 's': 'S', 'xs': 'XS', 'فري سايز': 'FRE', 'free': 'FRE',
+};
+const codeOf = (map, v) => {
+  const n = normAr(v).replace(/\s+/g, ' ');
+  if (!n) return '';
+  if (map[n]) return map[n];
+  const hit = Object.keys(map).find((k) => n.includes(k) || k.includes(n));
+  if (hit) return map[hit];
+  return /^[a-z0-9 -]+$/i.test(n) ? n.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
+};
+export function constructSku(code, color, size) {
+  const parts = [String(code || '').trim(), codeOf(COLOR_CODES, color), codeOf(SIZE_CODES, size)].filter(Boolean);
+  return parts.length > 1 ? parts.join('-') : '';
+}
+
+// Resolve the full variant SKU from مسوّق catalog by color/size names.
 async function resolveSku(key, code, color, size) {
   const r = await fetch(`${MSWEQ_BASE}/products/${encodeURIComponent(code)}/`, { headers: { 'X-Api-Key': key } });
   if (!r.ok) return null;
@@ -75,36 +108,84 @@ async function resolveSku(key, code, color, size) {
   return hit && (hit.sku || hit.code) ? String(hit.sku || hit.code) : null;
 }
 
+// Test mode only: demo catalog SKUs, to unlock activation with a test:true
+// order that مسوّق validates but does not save. Never used for real orders.
+async function demoCandidates(key) {
+  const out = [];
+  try {
+    const r = await fetch(`${MSWEQ_BASE}/products/?page=1`, { headers: { 'X-Api-Key': key } });
+    if (!r.ok) return out;
+    const j = await r.json().catch(() => null);
+    const list = (j && (j.results || j.products || j.data)) || (Array.isArray(j) ? j : []);
+    for (const p of list.slice(0, 5)) {
+      const price = Number(p.suggested_price || p.min_price || p.base_price) || undefined;
+      const variants = p.variants || p.skus || [];
+      for (const v of variants.slice(0, 3)) {
+        const sku = v && (v.sku || v.code);
+        if (sku) out.push({ sku: String(sku), price, demo: true });
+      }
+      const color = p.colors && p.colors[0] && (p.colors[0].name || p.colors[0]);
+      const size = p.sizes && p.sizes[0] && (p.sizes[0].label || p.sizes[0]);
+      const built = constructSku(p.code, color, size);
+      if (built) out.push({ sku: built, price, demo: true });
+      if (p.code) out.push({ sku: String(p.code), price, demo: true });
+    }
+  } catch { /* fall through */ }
+  return out;
+}
+
+async function postMsweqOrder(key, body) {
+  const r = await fetch(`${MSWEQ_BASE}/orders/`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Api-Key': key },
+    body: JSON.stringify(body),
+  });
+  const j = await r.json().catch(() => null);
+  return { ok: r.ok, status: r.status, j };
+}
+
 async function sendToMsweq(o) {
   const key = process.env.MSWEQ_API_KEY;
   if (!key) return 'API غير مفعّل (MSWEQ_API_KEY مش موجود) — الطلب محتاج إدخال يدوي';
   if (!o.msweqCode) return 'مفيش كود مسوّق للمنتج — الطلب محتاج إدخال يدوي';
+  const test = process.env.MSWEQ_TEST === '1';
   try {
-    // In test mode مسوّق catalog returns demo products, so resolving a real
-    // product's variant SKU fails before the test order is ever sent.
-    // Fall back to the base code so the test:true order reaches مسوّق and
-    // its validation response (logged + in Telegram) shows the real issue.
-    const sku = (await resolveSku(key, o.msweqCode, o.color, o.size)) || o.msweqCode;
     const normPhone = (v) => { const d = v.replace(/^\+?20/, '0'); return /^1\d{9}$/.test(d) ? '0' + d : d; };
-    const phone = normPhone(o.phone);
-    const body = {
-      sku, qty: o.qty, selling_price: Number(o.price) || undefined,
-      customer: {
-        name: o.name, phone, governorate: o.governorate, city: o.city, address: o.address,
-        landmark: o.landmark || undefined, alt_phone: o.phone2 ? normPhone(o.phone2) : undefined,
-        notes: o.notes || undefined,
-      },
-      ...(process.env.MSWEQ_TEST === '1' ? { test: true } : {}),
+    const customer = {
+      name: o.name, phone: normPhone(o.phone), governorate: o.governorate, city: o.city, address: o.address,
+      landmark: o.landmark || undefined, alt_phone: o.phone2 ? normPhone(o.phone2) : undefined,
+      notes: o.notes || undefined,
     };
-    const r = await fetch(`${MSWEQ_BASE}/orders/`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Api-Key': key },
-      body: JSON.stringify(body),
-    });
-    const j = await r.json().catch(() => null);
-    if (r.ok && j) return `اتسجل في مسوّق${j.order_number ? ` برقم ${j.order_number}` : ''}${body.test ? ' (تجربة)' : ''}`;
-    console.error('msweq order failed', r.status, j);
-    const detail = j ? JSON.stringify(j).slice(0, 300) : '';
-    return `فشل تسجيل مسوّق (${r.status}) ${detail} — الطلب محتاج إدخال يدوي`;
+    const candidates = [];
+    const resolved = await resolveSku(key, o.msweqCode, o.color, o.size).catch(() => null);
+    if (resolved) candidates.push({ sku: resolved });
+    const built = constructSku(o.msweqCode, o.color, o.size);
+    if (built) candidates.push({ sku: built });
+    if (test) candidates.push(...await demoCandidates(key));
+    const seen = new Set(); const tries = [];
+    let last = null;
+    for (const c of candidates) {
+      if (!c.sku || seen.has(c.sku)) continue;
+      seen.add(c.sku);
+      const body = {
+        sku: c.sku, qty: o.qty,
+        selling_price: c.demo && c.price ? c.price : (Number(o.price) || undefined),
+        customer, ...(test ? { test: true } : {}),
+      };
+      last = await postMsweqOrder(key, body);
+      tries.push(`${c.sku}:${last.status}`);
+      if (last.ok && last.j) {
+        const num = last.j.order_number ? ` برقم ${last.j.order_number}` : '';
+        const demo = c.demo ? ' — بمنتج تجريبي لفك التفعيل' : '';
+        return `اتسجل في مسوّق${num}${test ? ' (تجربة)' : ''} [SKU ${c.sku}]${demo}`;
+      }
+      // Only a missing variant (404) justifies trying the next candidate;
+      // other errors (price/customer validation) would repeat identically.
+      if (last.status !== 404) break;
+      if (tries.length >= 8) break;
+    }
+    console.error('msweq order failed', tries.join(' '), last && last.j);
+    const detail = last && last.j ? JSON.stringify(last.j).slice(0, 300) : '';
+    return `فشل تسجيل مسوّق (${last ? last.status : '?'}) ${detail} [محاولات: ${tries.join('، ') || 'لا يوجد SKU'}] — الطلب محتاج إدخال يدوي`;
   } catch (e) {
     console.error('msweq order error', e && e.message);
     return 'خطأ اتصال بمسوّق — الطلب محتاج إدخال يدوي';
