@@ -110,28 +110,49 @@ async function resolveSku(key, code, color, size) {
 
 // Test mode only: demo catalog SKUs, to unlock activation with a test:true
 // order that مسوّق validates but does not save. Never used for real orders.
+// Returns { candidates, diag } — diag explains an empty result in Telegram.
 async function demoCandidates(key) {
   const out = [];
-  try {
-    const r = await fetch(`${MSWEQ_BASE}/products/?page=1`, { headers: { 'X-Api-Key': key } });
-    if (!r.ok) return out;
-    const j = await r.json().catch(() => null);
-    const list = (j && (j.results || j.products || j.data)) || (Array.isArray(j) ? j : []);
-    for (const p of list.slice(0, 5)) {
-      const price = Number(p.suggested_price || p.min_price || p.base_price) || undefined;
-      const variants = p.variants || p.skus || [];
-      for (const v of variants.slice(0, 3)) {
-        const sku = v && (v.sku || v.code);
-        if (sku) out.push({ sku: String(sku), price, demo: true });
+  const diag = [];
+  const urls = [`${MSWEQ_BASE}/products/`, `${MSWEQ_BASE}/products/?page=1`, `${MSWEQ_BASE}/products`];
+  for (const url of urls) {
+    try {
+      const r = await fetch(url, { headers: { 'X-Api-Key': key, Accept: 'application/json' } });
+      const j = await r.json().catch(() => null);
+      const shape = Array.isArray(j) ? 'array' : (j && typeof j === 'object' ? Object.keys(j).slice(0, 8).join('|') : String(j));
+      let list = [];
+      if (Array.isArray(j)) list = j;
+      else if (j && typeof j === 'object') {
+        for (const k of ['results', 'products', 'data', 'items']) {
+          if (Array.isArray(j[k])) { list = j[k]; break; }
+          if (j[k] && Array.isArray(j[k].results)) { list = j[k].results; break; }
+        }
       }
-      const color = p.colors && p.colors[0] && (p.colors[0].name || p.colors[0]);
-      const size = p.sizes && p.sizes[0] && (p.sizes[0].label || p.sizes[0]);
-      const built = constructSku(p.code, color, size);
-      if (built) out.push({ sku: built, price, demo: true });
-      if (p.code) out.push({ sku: String(p.code), price, demo: true });
+      diag.push(`catalog ${r.status} shape=${shape} n=${list.length}` +
+        (list[0] ? ` item=${Object.keys(list[0]).slice(0, 10).join('|')}` : '') +
+        (!r.ok && j ? ` body=${JSON.stringify(j).slice(0, 160)}` : ''));
+      for (const p of list.slice(0, 5)) {
+        if (!p || typeof p !== 'object') continue;
+        const min = Number(p.min_price) || 0;
+        const price = Math.max(Number(p.suggested_price) || 0, min, 700) || undefined;
+        const variants = p.variants || p.skus || p.options || [];
+        for (const v of (Array.isArray(variants) ? variants : []).slice(0, 3)) {
+          const sku = v && (v.sku || v.code || v.variant_sku);
+          if (sku) out.push({ sku: String(sku), price, demo: true });
+        }
+        if (p.sku) out.push({ sku: String(p.sku), price, demo: true });
+        const color = p.colors && p.colors[0] && (p.colors[0].name || p.colors[0]);
+        const size = p.sizes && p.sizes[0] && (p.sizes[0].label || p.sizes[0].name || p.sizes[0]);
+        const built = constructSku(p.code, color, size);
+        if (built) out.push({ sku: built, price, demo: true });
+        if (p.code) out.push({ sku: String(p.code), price, demo: true });
+      }
+      if (out.length) break;
+    } catch (e) {
+      diag.push(`catalog error ${e && e.message}`);
     }
-  } catch { /* fall through */ }
-  return out;
+  }
+  return { candidates: out, diag: diag.join(' ; ') };
 }
 
 async function postMsweqOrder(key, body) {
@@ -156,11 +177,17 @@ async function sendToMsweq(o) {
       notes: o.notes || undefined,
     };
     const candidates = [];
+    let diag = '';
+    if (test) {
+      // Test mode: demo catalog first — real SKUs 404 until activation.
+      const demo = await demoCandidates(key);
+      diag = demo.diag;
+      candidates.push(...demo.candidates);
+    }
     const resolved = await resolveSku(key, o.msweqCode, o.color, o.size).catch(() => null);
     if (resolved) candidates.push({ sku: resolved });
     const built = constructSku(o.msweqCode, o.color, o.size);
     if (built) candidates.push({ sku: built });
-    if (test) candidates.push(...await demoCandidates(key));
     const seen = new Set(); const tries = [];
     let last = null;
     for (const c of candidates) {
@@ -185,7 +212,7 @@ async function sendToMsweq(o) {
     }
     console.error('msweq order failed', tries.join(' '), last && last.j);
     const detail = last && last.j ? JSON.stringify(last.j).slice(0, 300) : '';
-    return `فشل تسجيل مسوّق (${last ? last.status : '?'}) ${detail} [محاولات: ${tries.join('، ') || 'لا يوجد SKU'}] — الطلب محتاج إدخال يدوي`;
+    return `فشل تسجيل مسوّق (${last ? last.status : '?'}) ${detail} [محاولات: ${tries.join('، ') || 'لا يوجد SKU'}]${diag ? ` [تشخيص: ${diag}]` : ''} — الطلب محتاج إدخال يدوي`;
   } catch (e) {
     console.error('msweq order error', e && e.message);
     return 'خطأ اتصال بمسوّق — الطلب محتاج إدخال يدوي';
