@@ -80,14 +80,18 @@ async function sendToMsweq(o) {
   if (!key) return 'API غير مفعّل (MSWEQ_API_KEY مش موجود) — الطلب محتاج إدخال يدوي';
   if (!o.msweqCode) return 'مفيش كود مسوّق للمنتج — الطلب محتاج إدخال يدوي';
   try {
-    const sku = await resolveSku(key, o.msweqCode, o.color, o.size);
-    if (!sku) return `تعذر تحديد SKU للمنتج ${o.msweqCode} — الطلب محتاج إدخال يدوي`;
-    const phone = o.phone.replace(/^\+?20/, '0');
+    // In test mode مسوّق catalog returns demo products, so resolving a real
+    // product's variant SKU fails before the test order is ever sent.
+    // Fall back to the base code so the test:true order reaches مسوّق and
+    // its validation response (logged + in Telegram) shows the real issue.
+    const sku = (await resolveSku(key, o.msweqCode, o.color, o.size)) || o.msweqCode;
+    const normPhone = (v) => { const d = v.replace(/^\+?20/, '0'); return /^1\d{9}$/.test(d) ? '0' + d : d; };
+    const phone = normPhone(o.phone);
     const body = {
       sku, qty: o.qty, selling_price: Number(o.price) || undefined,
       customer: {
         name: o.name, phone, governorate: o.governorate, city: o.city, address: o.address,
-        landmark: o.landmark || undefined, alt_phone: o.phone2 ? o.phone2.replace(/^\+?20/, '0') : undefined,
+        landmark: o.landmark || undefined, alt_phone: o.phone2 ? normPhone(o.phone2) : undefined,
         notes: o.notes || undefined,
       },
       ...(process.env.MSWEQ_TEST === '1' ? { test: true } : {}),
@@ -99,7 +103,8 @@ async function sendToMsweq(o) {
     const j = await r.json().catch(() => null);
     if (r.ok && j) return `اتسجل في مسوّق${j.order_number ? ` برقم ${j.order_number}` : ''}${body.test ? ' (تجربة)' : ''}`;
     console.error('msweq order failed', r.status, j);
-    return `فشل تسجيل مسوّق (${r.status}) — الطلب محتاج إدخال يدوي`;
+    const detail = j ? JSON.stringify(j).slice(0, 300) : '';
+    return `فشل تسجيل مسوّق (${r.status}) ${detail} — الطلب محتاج إدخال يدوي`;
   } catch (e) {
     console.error('msweq order error', e && e.message);
     return 'خطأ اتصال بمسوّق — الطلب محتاج إدخال يدوي';
