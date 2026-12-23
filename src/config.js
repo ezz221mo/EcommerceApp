@@ -10,14 +10,10 @@ export const catLabel = (id) => CATEGORIES.find((c) => c.id === id)?.label || '�
 export const money = (n) => (n || n === 0 ? `${Number(n).toLocaleString('ar-EG')} ج.م` : '');
 
 // Platforms. mode 'link' = customer buys on the store site through the affiliate link.
-// mode 'form' = the affiliate (Ezz) enters the order into the platform dashboard, so we collect customer data here
-//                and the order is posted to the store's Telegram bot.
-// mode 'both' = the form button plus a WhatsApp button beside it (Taager: the affiliate enters the order himself).
-// mode 'whatsapp' = the customer writes to us on WhatsApp with the product and price prefilled.
-// Required fields per platform were verified only partly (Taager asks name + phone and advises a second phone);
-// the rest are not public, so the same full set is used until someone with an account confirms.
+// mode 'form' = order form here; for مسوّق the order is sent to their API (api/order.js) and to Telegram.
+// mode 'both' = form button plus WhatsApp. mode 'whatsapp' = WhatsApp with product prefilled.
 export const PLATFORMS = [
-  { id: 'msweq', label: 'مسوّق', mode: 'form', fields: { city: 'required', landmark: true } },
+  { id: 'msweq', label: 'مسوّق', mode: 'form', fields: { city: 'required', landmark: true, phone2: 'optional' } },
   { id: 'amazon', label: 'أمازون مصر', mode: 'link' },
   { id: 'noon', label: 'نون', mode: 'link' },
   { id: 'jumia', label: 'جوميا', mode: 'link' },
@@ -40,8 +36,7 @@ export const PLATFORMS = [
   { id: 'other', label: 'أخرى', mode: 'link' },
 ];
 export const platformOf = (label) => PLATFORMS.find((p) => p.label === label) || { mode: 'link' };
-// شحن مسوّق لكل محافظة (بالجنيه) — من جدولهم الرسمي: القاهرة الكبرى والإسكندرية 95،
-// الدلتا والقناة 100، الصعيد والمحافظات الحدودية 105. بيتحسب على العميل ومش بيتخصم من الربح.
+// شحن مسوّق لكل محافظة (بالجنيه): القاهرة/الجيزة/الإسكندرية 95، الدلتا والقناة 100، الصعيد والحدودية 105.
 export const SHIPPING_BY_GOV = {
   'القاهرة': 95, 'الجيزة': 95, 'الإسكندرية': 95,
   'القليوبية': 100, 'الدقهلية': 100, 'الشرقية': 100, 'الغربية': 100, 'المنوفية': 100, 'البحيرة': 100,
@@ -50,16 +45,10 @@ export const SHIPPING_BY_GOV = {
   'البحر الأحمر': 105, 'الوادي الجديد': 105, 'مطروح': 105, 'شمال سيناء': 105, 'جنوب سيناء': 105,
 };
 export const shippingOf = (gov) => (gov && SHIPPING_BY_GOV[gov] != null ? SHIPPING_BY_GOV[gov] : null);
-
 export const GOVERNORATES = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','البحر الأحمر','البحيرة','الفيوم','الغربية','الإسماعيلية','المنوفية','المنيا','القليوبية','الوادي الجديد','السويس','أسوان','أسيوط','بني سويف','بورسعيد','دمياط','الشرقية','جنوب سيناء','كفر الشيخ','مطروح','الأقصر','قنا','شمال سيناء','سوهاج'];
-
 export const STORES = PLATFORMS.map((p) => p.label);
-
-// The only account allowed to manage the store. Firestore rules enforce the same email (see firestore.rules).
 export const ADMIN_EMAIL = 'ezz78356@gmail.com';
 export const ADMIN_PATH = '/lo-9x4m7q';
-
 export const TIKTOK_URL = 'https://www.tiktok.com/@labeas0';
-export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597272956102';
-// WhatsApp group invite link (footer entry). Leave empty to hide the entry.
+export const FACEBOOK_URL = 'https://www.facebook.com/profile.php?id=61597977750593';
 export const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/FTIMFcC9QB2BQVNKlr1IXk?s=cl&p=a&iam=2';

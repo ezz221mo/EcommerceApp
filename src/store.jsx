@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useCallback } from 'rea
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase.js';
 import { money, platformOf, PHONE_INTL } from './config.js';
+import { applyMsweq, dedupeProducts } from './msweq.js';
 import { track, trackVisit } from './track.js';
 
 const Ctx = createContext(null);
@@ -21,7 +22,11 @@ export function StoreProvider({ children }) {
     setLoading(true);
     try {
       const snap = await getDocs(collection(db, 'products'));
-      const list = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => p.type === 'affiliate' && p.active !== false);
+      // Normalize مسوّق code + price (base + 200) and drop duplicate listings.
+      const list = dedupeProducts(
+        snap.docs.map((d) => applyMsweq({ id: d.id, ...d.data() }))
+          .filter((p) => p.type === 'affiliate' && p.active !== false),
+      );
       list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setProducts(list); setError('');
     } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }
@@ -48,8 +53,6 @@ export function StoreProvider({ children }) {
     if (plat.mode === 'whatsapp') { openWa(p); return; }
     window.open(p.affiliateUrl, '_blank', 'noopener,noreferrer');
   };
-
-  // WhatsApp button shown beside the form button on 'both' platforms.
   const buyWa = (p) => { track('clicks', p.id); openWa(p); };
 
   return (

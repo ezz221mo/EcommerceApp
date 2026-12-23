@@ -2,19 +2,18 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStore } from './store.jsx';
 import { money, catLabel } from './config.js';
-
 import { discountOf } from './lib.js';
 import { IHeart, IBag, ICheck, IWhatsapp, IUsers, IChevron } from './icons.jsx';
 import { WHATSAPP_GROUP_URL, PHONE_INTL } from './config.js';
 export const discount = discountOf;
 
-export function ProductCard({ p }) {
+export function ProductCard({ p, eager }) {
   const { favs, toggleFav, cart, toggleCart, buy } = useStore();
   const d = discount(p); const fav = favs.includes(p.id); const inCart = cart.includes(p.id);
   return (
     <article className="card">
       <Link to={`/products/${p.id}`} className="imgw">
-        <img src={p.image} alt={p.title} loading="lazy" />
+        <img src={p.image} alt={p.title} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchPriority={eager ? 'high' : 'low'} />
         {d > 0 && <span className="badge">خصم {d}%</span>}
       </Link>
       <button className={`fav ${fav ? 'on' : ''}`} onClick={() => toggleFav(p.id)} aria-label={fav ? 'شيل من المفضلة' : 'أضف للمفضلة'}><IHeart on={fav} /></button>
@@ -31,13 +30,13 @@ export function ProductCard({ p }) {
   );
 }
 export function Grid({ list, cols }) {
-  return <div className={`grid ${cols === 3 ? 'g3' : ''}`}>{list.map((p) => <ProductCard key={p.id} p={p} />)}</div>;
+  return <div className={`grid ${cols === 3 ? 'g3' : ''}`}>{list.map((p, i) => <ProductCard key={p.id} p={p} eager={i < 4} />)}</div>;
 }
 export function Loading() { return <div className="wrap empty">جاري التحميل...</div>; }
 
 export const STEPS = [
   ['اختار اللي عجبك', 'افتح المنتج وشوف الصور والمقاسات والألوان والمواصفات كلها قبل ما تقرر.'],
-  ['دوس "اطلب الآن"', 'لو المنتج من نون أو جوميا أو باي إيجيبت بتتحول لصفحته في المتجر وبتكمل طلبك هناك. لو من تاجر بتكتب بياناتك في فورم قصير: الاسم والتليفون والمحافظة والعنوان.'],
+  ['دوس "اطلب الآن"', 'اكتب بياناتك في فورم قصير: الاسم والتليفون والمحافظة والمدينة والعنوان، والطلب بيتسجل على طول.'],
   ['حد بيكلمك يأكد', 'بنتصل بيك على التليفون نأكد المقاس واللون والعنوان قبل أي حاجة.'],
   ['الطلب يوصلك', 'الشحن لحد بابك والدفع عند الاستلام، وبتفتح الطلب وتتأكد منه قبل ما تدفع.'],
 ];
@@ -84,7 +83,7 @@ export function Gallery({ p }) {
   return (
     <div className="gal">
       <div className="dimg">
-        {cur.t === 'img' ? <img src={cur.u} alt={p.title} /> : yt(cur.u)
+        {cur.t === 'img' ? <img src={cur.u} alt={p.title} decoding="async" fetchPriority="high" /> : yt(cur.u)
           ? <iframe className="gv" src={yt(cur.u)} title={p.title} allowFullScreen />
           : <video className="gv" src={cur.u} controls playsInline preload="metadata" />}
         {d > 0 && <span className="badge">-{d}%</span>}
@@ -93,7 +92,7 @@ export function Gallery({ p }) {
         <div className="thumbs">
           {media.map((m, k) => (
             <button key={k} type="button" className={k === i ? 'on' : ''} onClick={() => setI(k)} aria-label={m.t === 'vid' ? 'فيديو' : 'صورة'}>
-              {m.t === 'img' ? <img src={m.u} alt="" loading="lazy" /> : <span className="pv">▶</span>}
+              {m.t === 'img' ? <img src={m.u} alt="" loading="lazy" decoding="async" /> : <span className="pv">▶</span>}
             </button>
           ))}
         </div>

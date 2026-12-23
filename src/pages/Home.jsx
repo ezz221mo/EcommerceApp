@@ -11,7 +11,14 @@ export default function Home() {
   const { products, loading, error } = useStore();
   const [cat, setCat] = useState('');
   const shown = useMemo(() => (cat ? products.filter((p) => p.category === cat) : products).slice(0, 6), [products, cat]);
-  const offers = useMemo(() => products.filter((p) => discount(p) > 0).sort((a, b) => discount(b) - discount(a)).slice(0, 4), [products]);
+  // Strongest offers: biggest discount first; fall back to biggest saving, then newest, so section is never empty.
+  const offers = useMemo(() => {
+    const scored = [...products].sort((a, b) =>
+      (discount(b) - discount(a)) ||
+      (((b.oldPrice || 0) - (b.price || 0)) - ((a.oldPrice || 0) - (a.price || 0))) ||
+      ((b.createdAt || 0) - (a.createdAt || 0)));
+    return scored.slice(0, 4);
+  }, [products]);
   const recent = products.slice(0, 8);
   const body = (list, emptyMsg, cols) => (loading ? <Loading /> : error ? <div className="empty">{error}</div> : list.length ? <Grid list={list} cols={cols} /> : <div className="empty">{emptyMsg}</div>);
   return (
