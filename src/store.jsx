@@ -9,6 +9,47 @@ const Ctx = createContext(null);
 export const useStore = () => useContext(Ctx);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
 
+// مسوّق auto-sync: /api/catalog serves the live مسوّق catalog (CDN-cached 1h).
+// Merge by مسوّق code: synced data wins for price/stock/title/image so new
+// products appear and existing ones update automatically, with no duplicates.
+// Firestore-only products (other platforms / manual) are kept as-is.
+async function fetchCatalog() {
+  try {
+    const r = await fetch('/api/catalog');
+    if (!r.ok) return [];
+    const j = await r.json().catch(() => null);
+    return Array.isArray(j?.products) ? j.products : [];
+  } catch { return []; }
+}
+
+export function mergeCatalog(firestoreList, catalogList) {
+  const byCode = new Map();
+  for (const p of catalogList) if (p.msweqCode) byCode.set(String(p.msweqCode), p);
+  const merged = firestoreList.map((p) => {
+    const synced = p.msweqCode ? byCode.get(String(p.msweqCode)) : null;
+    if (!synced) return p;
+    byCode.delete(String(p.msweqCode));
+    return {
+      ...p,
+      title: synced.title || p.title,
+      description: synced.description || p.description,
+      category: synced.category || p.category,
+      basePrice: synced.basePrice,
+      price: synced.price,
+      oldPrice: synced.oldPrice,
+      image: synced.image || p.image,
+      images: synced.images?.length ? synced.images : p.images,
+      colors: synced.colors?.length ? synced.colors : p.colors,
+      sizes: synced.sizes?.length ? synced.sizes : p.sizes,
+      stock: synced.stock,
+      active: synced.active,
+      syncedFromMsweq: true,
+    };
+  });
+  // Remaining catalog items are new مسوّق products: add them automatically.
+  return [...merged, ...byCode.values()];
+}
+
 export function StoreProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -21,12 +62,15 @@ export function StoreProvider({ children }) {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const snap = await getDocs(collection(db, 'products'));
+      const [snap, catalog] = await Promise.all([
+        getDocs(collection(db, 'products')),
+        fetchCatalog(),
+      ]);
       // Normalize مسوّق code + price (base + 200) and drop duplicate listings.
-      const list = dedupeProducts(
-        snap.docs.map((d) => applyMsweq({ id: d.id, ...d.data() }))
-          .filter((p) => p.type === 'affiliate' && p.active !== false),
-      );
+      const firestoreList = snap.docs.map((d) => applyMsweq({ id: d.id, ...d.data() }))
+        .filter((p) => p.type === 'affiliate' && p.active !== false);
+      const list = dedupeProducts(mergeCatalog(firestoreList, catalog))
+        .filter((p) => p.active !== false);
       list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setProducts(list); setError('');
     } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }

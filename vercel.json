@@ -1,1 +1,1 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{"crons":[{"path":"/api/catalog","schedule":"0 3 * * *"}],"rewrites":[{"destination":"/index.html","source":"/(.*)"}]}
