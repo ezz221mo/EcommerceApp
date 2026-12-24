@@ -20,7 +20,7 @@ const uniq = (list) => [...new Set(list.filter(Boolean))];
 // عز rule: never sync immodest women's items (nightwear/lingerie/underwear).
 // Modest women's (عباية/طرحة/حجاب/فستان محتشم/تونيك/بدلة/جاكيت), men's and
 // kids' products stay. Matched on name + description + category, Arabic/English.
-export const BLOCKED_RE = /قميص\s*نوم|قمصان\s*نوم|لانجري|لانجيري|بيبي\s*دول|ملابس\s*داخلي|داخلي[ةه]\s*(حريمي|نسائي)|ساتان\s*نوم|نوم\s*ساتان|برا\b|بانتي|اندر\s*وير|كلوت|صدري[ةه]|كورسيه|مايوه|بكيني|lingerie|night\s*gown|nightgown|baby\s*doll|babydoll|underwear|pant(y|ies)|thong|\bbra\b|sleepwear|nightwear|bikini|swimwear/i;
+export const BLOCKED_RE = /بيجام|كاش\b|روب\s|حمالات|أوف\s*شولدر|هوت\s*شورت|فستان\s*بيتي|قميص\s*نوم|قمصان\s*نوم|لانجري|لانجيري|بيبي\s*دول|ملابس\s*داخلي|داخلي[ةه]\s*(حريمي|نسائي)|ساتان\s*نوم|نوم\s*ساتان|برا\b|بانتي|اندر\s*وير|كلوت|صدري[ةه]|كورسيه|مايوه|بكيني|lingerie|night\s*gown|nightgown|baby\s*doll|babydoll|underwear|pant(y|ies)|thong|\bbra\b|sleepwear|nightwear|bikini|swimwear/i;
 export function isBlocked(p) {
   const hay = `${str(p?.name || p?.title || p?.product_name)} ${str(p?.description || p?.details || p?.desc)} ${str(p?.category?.name || p?.category || p?.category_name)}`;
   return BLOCKED_RE.test(hay);

@@ -24,7 +24,7 @@ async function fetchCatalog() {
 
 // عز rule: immodest women's items never show, even if an old Firestore
 // listing matches (catalog API already filters مسوّق side).
-const BLOCKED_RE = /قميص\s*نوم|قمصان\s*نوم|لانجري|لانجيري|بيبي\s*دول|ملابس\s*داخلي|ساتان\s*نوم|برا\b|بانتي|اندر\s*وير|كلوت|صدري[ةه]|كورسيه|مايوه|بكيني|lingerie|nightgown|babydoll|underwear|pant(y|ies)|thong|\bbra\b|sleepwear|nightwear|bikini|swimwear/i;
+const BLOCKED_RE = /بيجام|كاش\b|روب\s|حمالات|أوف\s*شولدر|هوت\s*شورت|فستان\s*بيتي|قميص\s*نوم|قمصان\s*نوم|لانجري|لانجيري|بيبي\s*دول|ملابس\s*داخلي|ساتان\s*نوم|برا\b|بانتي|اندر\s*وير|كلوت|صدري[ةه]|كورسيه|مايوه|بكيني|lingerie|nightgown|babydoll|underwear|pant(y|ies)|thong|\bbra\b|sleepwear|nightwear|bikini|swimwear/i;
 export const isBlockedProduct = (p) => BLOCKED_RE.test(`${p?.title || ''} ${p?.description || ''} ${p?.category || ''}`);
 
 export function mergeCatalog(firestoreList, catalogList) {
