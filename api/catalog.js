@@ -41,7 +41,7 @@ export function normalizeProduct(p) {
   const title = str(p.name || p.title || p.product_name, 200);
   if (!code || !title) return null;
   const basePrice = num(p.base_price ?? p.basePrice ?? p.cost_price ?? p.wholesale_price
-    ?? p.price ?? variants[0]?.base_price ?? variants[0]?.price);
+    ?? p.price ?? variants[0]?.cost_price ?? variants[0]?.base_price ?? variants[0]?.price);
   if (!basePrice) return null;
   const images = imageUrls(p);
   const colors = uniq(variants.map((v) => str(v?.color, 60)));
@@ -51,6 +51,7 @@ export function normalizeProduct(p) {
     ? stockValues.reduce((a, b) => a + (b || 0), 0)
     : num(p.stock ?? p.quantity ?? p.qty ?? p.inventory);
   const available = p.active !== false && p.available !== false
+    && !/inactive|disabled|archived|draft/i.test(str(p.status, 40))
     && (!variants.length || variants.some((v) => v && v.active !== false && v.available !== false))
     && (stock === null || stock > 0);
   return {
@@ -109,12 +110,9 @@ export default async function handler(req, res) {
     const raw = await fetchAllProducts(key);
     const products = dedupeCatalog(raw.map(normalizeProduct).filter(Boolean));
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
-    const debug = /[?&]debug=1/.test(req.url || '')
-      ? { firstKeys: raw[0] ? Object.keys(raw[0]) : [], variantKeys: raw[0]?.variants?.[0] ? Object.keys(raw[0].variants[0]) : [] }
-      : undefined;
     return res.status(200).json({
       ok: true, count: products.length, sourceCount: raw.length,
-      syncedAt: new Date().toISOString(), products, debug,
+      syncedAt: new Date().toISOString(), products,
     });
   } catch (e) {
     console.error('msweq catalog sync failed', e && e.message);
