@@ -60,7 +60,11 @@ export default async function handler(req, res) {
     if (seen.size > 500) seen.clear();
   }
 
-  const event = j.event || j.type || 'حدث';
+  const event = String(j.event || j.type || '');
+  // Only order events go to Telegram; stock/product noise is acknowledged silently.
+  if (!event.startsWith('order')) {
+    return res.status(200).json({ ok: true, ignored: event || 'unknown' });
+  }
   const order = j.order || j.data?.order || {};
   const number = order.number || j.order_number || j.number || '';
   const status = order.status || j.status || '';
