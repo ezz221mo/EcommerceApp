@@ -109,9 +109,12 @@ export default async function handler(req, res) {
     const raw = await fetchAllProducts(key);
     const products = dedupeCatalog(raw.map(normalizeProduct).filter(Boolean));
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
+    const debug = /[?&]debug=1/.test(req.url || '')
+      ? { firstKeys: raw[0] ? Object.keys(raw[0]) : [], variantKeys: raw[0]?.variants?.[0] ? Object.keys(raw[0].variants[0]) : [] }
+      : undefined;
     return res.status(200).json({
       ok: true, count: products.length, sourceCount: raw.length,
-      syncedAt: new Date().toISOString(), products,
+      syncedAt: new Date().toISOString(), products, debug,
     });
   } catch (e) {
     console.error('msweq catalog sync failed', e && e.message);
