@@ -17,6 +17,15 @@ const str = (v, max = 500) => String(v ?? '').trim().slice(0, max);
 const arr = (v) => (Array.isArray(v) ? v : v ? [v] : []);
 const uniq = (list) => [...new Set(list.filter(Boolean))];
 
+// عز rule: never sync immodest women's items (nightwear/lingerie/underwear).
+// Modest women's (عباية/طرحة/حجاب/فستان محتشم/تونيك/بدلة/جاكيت), men's and
+// kids' products stay. Matched on name + description + category, Arabic/English.
+export const BLOCKED_RE = /قميص\s*نوم|قمصان\s*نوم|لانجري|لانجيري|بيبي\s*دول|ملابس\s*داخلي|داخلي[ةه]\s*(حريمي|نسائي)|ساتان\s*نوم|نوم\s*ساتان|برا\b|بانتي|اندر\s*وير|كلوت|صدري[ةه]|كورسيه|مايوه|بكيني|lingerie|night\s*gown|nightgown|baby\s*doll|babydoll|underwear|pant(y|ies)|thong|\bbra\b|sleepwear|nightwear|bikini|swimwear/i;
+export function isBlocked(p) {
+  const hay = `${str(p?.name || p?.title || p?.product_name)} ${str(p?.description || p?.details || p?.desc)} ${str(p?.category?.name || p?.category || p?.category_name)}`;
+  return BLOCKED_RE.test(hay);
+}
+
 function imageUrls(p) {
   const raw = [
     ...arr(p.images), ...arr(p.photos), ...arr(p.gallery),
@@ -108,10 +117,12 @@ export default async function handler(req, res) {
   if (!key) return res.status(503).json({ ok: false, error: 'MSWEQ_API_KEY missing', products: [] });
   try {
     const raw = await fetchAllProducts(key);
-    const products = dedupeCatalog(raw.map(normalizeProduct).filter(Boolean));
+    const allowed = raw.filter((p) => !isBlocked(p));
+    const products = dedupeCatalog(allowed.map(normalizeProduct).filter(Boolean));
     res.setHeader('Cache-Control', 'public, s-maxage=3600, stale-while-revalidate=86400');
     return res.status(200).json({
       ok: true, count: products.length, sourceCount: raw.length,
+      excludedCount: raw.length - allowed.length,
       syncedAt: new Date().toISOString(), products,
     });
   } catch (e) {

@@ -22,6 +22,11 @@ async function fetchCatalog() {
   } catch { return []; }
 }
 
+// عز rule: immodest women's items never show, even if an old Firestore
+// listing matches (catalog API already filters مسوّق side).
+const BLOCKED_RE = /قميص\s*نوم|قمصان\s*نوم|لانجري|لانجيري|بيبي\s*دول|ملابس\s*داخلي|ساتان\s*نوم|برا\b|بانتي|اندر\s*وير|كلوت|صدري[ةه]|كورسيه|مايوه|بكيني|lingerie|nightgown|babydoll|underwear|pant(y|ies)|thong|\bbra\b|sleepwear|nightwear|bikini|swimwear/i;
+export const isBlockedProduct = (p) => BLOCKED_RE.test(`${p?.title || ''} ${p?.description || ''} ${p?.category || ''}`);
+
 export function mergeCatalog(firestoreList, catalogList) {
   const byCode = new Map();
   for (const p of catalogList) if (p.msweqCode) byCode.set(String(p.msweqCode), p);
@@ -70,7 +75,7 @@ export function StoreProvider({ children }) {
       const firestoreList = snap.docs.map((d) => applyMsweq({ id: d.id, ...d.data() }))
         .filter((p) => p.type === 'affiliate' && p.active !== false);
       const list = dedupeProducts(mergeCatalog(firestoreList, catalog))
-        .filter((p) => p.active !== false);
+        .filter((p) => p.active !== false && !isBlockedProduct(p));
       list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       setProducts(list); setError('');
     } catch (e) { setError('تعذر تحميل المنتجات، حاول مرة تانية.'); }
